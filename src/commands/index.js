@@ -1,6 +1,9 @@
 import * as giveTeam from './give-team.js';
 import * as removeTeam from './remove-team.js';
 import * as contract from './contract.js';
+import * as freeAgent from './free-agent.js';
+import * as freeAgents from './free-agents.js';
+import * as freeAgentSair from './free-agent-sair.js';
 import * as team from './team.js';
 import * as release from './release.js';
 import * as leave from './leave.js';
@@ -25,6 +28,9 @@ export const commands = [
   giveTeam,
   removeTeam,
   contract,
+  freeAgent,
+  freeAgents,
+  freeAgentSair,
   team,
   release,
   leave,

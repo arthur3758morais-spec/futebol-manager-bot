@@ -116,6 +116,37 @@ assert.equal(resolveTeamRef(teamKeyOf('euro', 'Portugal')).catalogTeam.name, 'Po
 assert.equal(resolveTeamRef(teamKeyOf('euro', 'Portugal')).team, undefined, 'seleção livre');
 assert.equal(resolveTeamRef('nada'), undefined);
 
+/* ------------------------------ agentes livres --------------------------- */
+
+const {
+  POSITIONS,
+  getFreeAgent,
+  getPosition,
+  listFreeAgents,
+  removeFreeAgent,
+  setFreeAgent,
+} = await import('../src/free-agents.js');
+
+assert.equal(POSITIONS.length, 7, '7 posições');
+assert.equal(getPosition('ata').name, 'Atacante');
+assert.equal(getPosition('Atacante').key, 'ATA');
+assert.equal(getPosition('nada'), undefined);
+
+assert.equal(getFreeAgent('user-9'), undefined);
+const agent = setFreeAgent('user-9', 'ATA');
+assert.equal(agent.position, 'ATA');
+assert.equal(agent.createdAt, agent.updatedAt);
+assert.equal(listFreeAgents().length, 1);
+
+setFreeAgent('user-10', 'GOL');
+assert.equal(setFreeAgent('user-9', 'GOL').createdAt, agent.createdAt, 'atualizar mantém a data');
+assert.equal(listFreeAgents({ position: 'GOL' }).length, 2);
+assert.equal(listFreeAgents({ position: 'ATA' }).length, 0);
+assert.equal(removeFreeAgent('user-9'), true);
+assert.equal(getFreeAgent('user-9'), undefined);
+assert.equal(listFreeAgents().length, 1);
+assert.equal(removeFreeAgent('user-9'), false);
+
 /* --------------------------------- remoção -------------------------------- */
 
 removePlayer(team, 'user-1');
@@ -172,7 +203,7 @@ const legacy = {
 
 const { db, changed } = migrate(legacy);
 assert.ok(changed, 'migração marca alteração');
-assert.equal(db.version, 5);
+assert.equal(db.version, 6);
 assert.ok(db.teams['brasileirao:flamengo'], 'time antigo vai para o Brasileirão');
 assert.equal(db.teams['brasileirao:flamengo'].compKey, 'brasileirao');
 assert.equal(db.players.p1.brasileirao, 'brasileirao:flamengo');
@@ -182,6 +213,7 @@ assert.equal(db.welcome, null);
 assert.deepEqual(db.dashboards, []);
 assert.deepEqual(db.tickets, []);
 assert.equal(db.ticketCounter, 0);
+assert.deepEqual(db.freeAgents, {});
 
 /* --------------------------- boas-vindas / cores -------------------------- */
 

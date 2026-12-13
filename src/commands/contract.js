@@ -9,6 +9,7 @@ import {
 import { COLORS, config } from '../config.js';
 import { resolveManagerTeam } from '../resolve.js';
 import { createInvite, getCompetition, getManagerTeams, getPlayerTeam } from '../teams.js';
+import { getFreeAgent, getPosition } from '../free-agents.js';
 
 export const data = new SlashCommandBuilder()
   .setName('contract')
@@ -127,6 +128,15 @@ export async function execute(interaction) {
     .addFields({ name: 'Manager', value: `<@${interaction.user.id}>`, inline: true })
     .setFooter({ text: `Convite válido por ${Math.round(config.inviteTtlMs / 60_000)} minutos` })
     .setTimestamp();
+
+  const freeAgentPosition = getPosition(getFreeAgent(target.id)?.position);
+  if (freeAgentPosition) {
+    embed.addFields({
+      name: 'Posição',
+      value: `${freeAgentPosition.emoji} ${freeAgentPosition.name} (${freeAgentPosition.key})`,
+      inline: true,
+    });
+  }
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()

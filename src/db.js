@@ -15,6 +15,7 @@ const EMPTY = () => ({
   dashboards: [],
   tickets: [],
   ticketCounter: 0,
+  freeAgents: {},
 });
 
 let db = EMPTY();

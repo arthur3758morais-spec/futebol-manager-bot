@@ -1,6 +1,6 @@
 import { config } from './config.js';
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 function slugify(input) {
   return String(input)
@@ -69,6 +69,9 @@ export function migrate(db) {
   // v4 -> v5: tickets
   patch.tickets = db.tickets ?? [];
   patch.ticketCounter = db.ticketCounter ?? 0;
+
+  // v5 -> v6: agentes livres
+  patch.freeAgents = db.freeAgents ?? {};
 
   return { db: { ...db, ...patch }, changed };
 }

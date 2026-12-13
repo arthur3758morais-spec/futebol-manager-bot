@@ -43,6 +43,9 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 | `/team [time]` | todos | Mostra um time ou todos os seus times |
 | `/release usuario:<@pessoa> [competicao]` | só manager | Dispensa um jogador |
 | `/leave [competicao]` | jogadores | Sai do time em que está |
+| `/free-agent posicao:<posição>` | jogadores | Entra na lista de agentes livres com sua posição |
+| `/free-agents [posicao]` | todos | Lista os agentes livres (dá para filtrar por posição) |
+| `/free-agent-sair` | jogadores | Sai da lista de agentes livres |
 | `/teams [competicao]` | todos | Lista competições ou os times de uma delas |
 | `/resultado competicao casa gols_casa fora gols_fora` | admin | Abre o formulário do relatório e lança o jogo |
 | `/artilharia [competicao]` | todos | Gols e assistências dos relatórios lançados |
@@ -59,6 +62,21 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 | `/ticket adicionar usuario:<@x>` | dono/staff | Dá acesso a mais alguém no ticket |
 
 Todos os comandos são slash commands, com autocomplete de competição e de time.
+
+## Agentes livres
+
+Quem está sem time pode se anunciar informando a posição:
+
+```bash
+/free-agent posicao:ATA
+```
+
+As posições são `GOL`, `ZAG`, `LAT`, `VOL`, `MEI`, `PON` e `ATA`. O anúncio é
+removido automaticamente quando a pessoa assina com um time, e também pode ser
+encerrado com `/free-agent-sair`.
+
+Qualquer pessoa consulta a lista com `/free-agents` (ou `/free-agents posicao:GOL`).
+Quem estiver anunciado aparece no convite de `/contract` com a posição.
 
 ## Classificação automática
 

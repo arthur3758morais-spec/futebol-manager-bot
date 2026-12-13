@@ -9,6 +9,7 @@ import {
   getTeam,
 } from '../teams.js';
 import { giveTeamRole } from '../roles.js';
+import { removeFreeAgent } from '../free-agents.js';
 
 async function notifyManager(client, managerId, embed) {
   const manager = await client.users.fetch(managerId).catch(() => null);
@@ -101,6 +102,7 @@ export async function handleContractButton(interaction) {
 
   addPlayer(team, invite.targetId);
   deleteInvite(invite.id);
+  removeFreeAgent(invite.targetId);
 
   const guild = interaction.client.guilds.cache.get(invite.guildId);
   if (guild) {
