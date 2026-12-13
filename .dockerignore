@@ -1,0 +1,9 @@
+node_modules
+.env
+.git
+data
+data-test
+tests
+README.md
+DEPLOY.md
+*.log

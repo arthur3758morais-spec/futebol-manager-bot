@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/
+data-test/
+*.tgz
+*.zip
+bot.tgz
+dados.tgz

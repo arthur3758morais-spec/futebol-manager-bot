@@ -1,0 +1,351 @@
+# ⚽ Futebol Manager Bot
+
+Bot de Discord com **competições/temporadas**: cada campeonato tem seus próprios
+times e managers. Um admin entrega um time a alguém, e essa pessoa (manager) usa
+`/contract` para montar o elenco.
+
+A mesma pessoa pode comandar o **Flamengo no Brasileirão** e a **Seleção na Copa do
+Mundo** ao mesmo tempo — cada competição é independente.
+
+## Competições já configuradas
+
+| Competição | Tipo | Times |
+|---|---|---|
+| 🇧🇷 Brasileirão Série A | clubes | 20 |
+| 🏆 Copa do Brasil | clubes | 20 (herda do Brasileirão) |
+| 🏆 Libertadores | clubes | 16 |
+| 🇪🇺 Champions League | clubes | 16 |
+| 🇪🇺 Eurocopa | seleções | 16 |
+| 🌍 Copa do Mundo | seleções | 20 |
+
+Dá para adicionar quantas quiser em `config/competitions.json`.
+
+## Como funciona
+
+1. Um **admin** usa `/give-team usuario:@fulano competicao:Copa do Mundo time:Brasil`.
+2. O fulano vira o **manager** e recebe o cargo `⚽ Brasil · COPA`.
+3. O manager usa `/contract usuario:@jogador` (a competição é automática se ele só
+   gerencia um time; com vários, ele escolhe no `competicao:`).
+4. O convidado aceita pelos botões na DM e entra no elenco.
+5. Convites expiram em 15 minutos (configurável).
+
+Regras: um manager por time **por competição**, um time por jogador **por
+competição**, manager não pode ser contratado, e ninguém entra sozinho em time.
+
+## Comandos
+
+| Comando | Quem pode usar | O que faz |
+|---|---|---|
+| `/give-team usuario:<@pessoa> competicao:<nome> time:<nome>` | admin | Entrega o time — a pessoa vira manager |
+| `/remove-team competicao:<nome> time:<nome>` | admin | Apaga o time e libera os jogadores |
+| `/contract usuario:<@pessoa> [competicao]` | só manager | Convida alguém para o seu time |
+| `/team [time]` | todos | Mostra um time ou todos os seus times |
+| `/release usuario:<@pessoa> [competicao]` | só manager | Dispensa um jogador |
+| `/leave [competicao]` | jogadores | Sai do time em que está |
+| `/teams [competicao]` | todos | Lista competições ou os times de uma delas |
+| `/resultado competicao casa gols_casa fora gols_fora` | admin | Abre o formulário do relatório e lança o jogo |
+| `/artilharia [competicao]` | todos | Gols e assistências dos relatórios lançados |
+| `/tabela [competicao] [fixar:true]` | todos | Mostra a classificação (ou cria painel automático) |
+| `/desfazer-resultado competicao` | admin | Apaga o último resultado e recalcula |
+| `/boas-vindas canal [titulo] [mensagem] [cor] [imagem] [testar]` | admin | Configura a mensagem de boas-vindas (embed) |
+| `/embed canal titulo descricao [cor] [imagem]` | admin | Posta um embed personalizado em qualquer canal |
+| `/dashboard criar canal` | admin | Cria o painel de estatísticas automático |
+| `/dashboard atualizar` | admin | Força a atualização do painel agora |
+| `/dashboard remover` | admin | Para de atualizar o painel deste canal |
+| `/ticket abrir` | todos | Abre um canal privado com a equipe |
+| `/ticket painel [canal]` | admin | Posta o botão "Abrir ticket" no canal |
+| `/ticket fechar [motivo]` | dono/staff | Fecha o ticket e gera o histórico |
+| `/ticket adicionar usuario:<@x>` | dono/staff | Dá acesso a mais alguém no ticket |
+
+Todos os comandos são slash commands, com autocomplete de competição e de time.
+
+## Classificação automática
+
+A tabela é calculada na hora a partir dos resultados lançados:
+
+```bash
+/resultado competicao:Brasileirão Série A casa:Flamengo gols_casa:2 fora:Palmeiras gols_fora:1
+```
+
+- Vitória = 3 pts, empate = 1 pt.
+- Critérios de desempate: pontos → vitórias → saldo de gols → gols pró → nome.
+- `/tabela` mostra a tabela completa com P, J, V, E, D, GP, GC e SG.
+- `/tabela competicao:X fixar:true` posta um **painel fixo** no canal: ele é editado
+  sozinho a cada `/resultado` (e some da lista se o canal/mensagem for apagado).
+- O `/team` já mostra a posição, pontos e campanha do time — sempre atualizado.
+
+Times precisam ter manager para entrar em um resultado (`/give-team` primeiro).
+Ao remover um time, os resultados dele também são apagados.
+
+## Relatório da partida (estilo transmissão)
+
+`/resultado` agora abre um **formulário** com dois campos: *fase* (ex.: `QUARTAS DE
+FINAIS`) e o *relatório colado*. O bot lê o texto, posta a partida no canal e
+atualiza tabela + artilharia.
+
+Formato aceito (o mesmo do exemplo):
+
+```
+INICIANDO 6
+| nnnattttt (GK) 7,0
+| davidisown 🎯🎯⚽⚽⚽⚽ 9,5
+| ryanltn51 ⚽⚽⚽🎯🎯🎯⚽ 10,0
+
+INICIANDO 6
+| luck_abcdefhi (GK) 1,0
+| chedow19 ⚽ 6,0
+
+ARBITRAGEM
+| lutz910
+| JanelinhaPepeu114
+```
+
+Regras da leitura:
+
+- O **primeiro bloco `INICIANDO`** é o time da casa; o segundo, o visitante.
+- A **nota** pode vir antes ou depois dos emojis (`nome 7,0 🎯` ou `nome 🎯 7,0`).
+- `(GK)` marca o goleiro.
+- Contam `:Gol:`, `:assistencia:`, `:YellowCard:` e `:RedCard:` — tanto os emojis
+  do servidor quanto ⚽ 🎯 🟨 🟥 digitados.
+- Nomes são ligados aos membros do servidor (username, apelido ou display) para
+  virar menção.
+- O **MVP, 2º e 3º** saem automaticamente das maiores notas (desempate por gols e
+  assistências). O bloco `MENTIONS` colado é ignorado.
+- Emojis de **outro servidor** são trocados pelos locais de mesmo nome; se não
+  existir um igual, o emoji é removido (o texto continua legível).
+
+Sem relatório, o `/resultado` funciona como antes: só o placar e a tabela.
+
+`/artilharia competicao:<...>` mostra os 15 maiores goleadores (gols, assistências
+e time), calculados a partir de todos os relatórios.
+
+## Boas-vindas
+
+```
+/boas-vindas canal:#geral titulo:Bem-vindo(a)! mensagem:Chegou o {usuario} no {servidor}! cor:#2ecc71
+```
+
+- Marcadores disponíveis: `{usuario}` (menção), `{nome}`, `{servidor}`, `{membros}`.
+- `imagem:` aceita uma URL para usar de banner.
+- `testar:true` envia uma mensagem de teste no canal na hora.
+- A mensagem é enviada automaticamente quando alguém entra no servidor.
+- Rode de novo o comando para trocar textos/cor/canal (o que você omitir é mantido).
+
+**Importante:** o bot precisa do intent **Server Members** ligado em
+<https://discord.com/developers/applications> → seu app → *Bot* → *Privileged
+Gateway Intents* → **Server Members Intent**. Se estiver desligado, o bot avisa
+no `/boas-vindas` e continua funcionando sem o boas-vindas automático.
+
+## Embeds personalizados
+
+```
+/embed canal:#regras titulo:Regras descricao:1. Respeite todo mundo... cor:#e74c3c
+```
+
+Aceita markdown normal do Discord (`**negrito**`, listas, links) e uma imagem
+opcional. Só administradores podem usar.
+
+## Dashboard automático
+
+```
+/dashboard criar canal:#painel
+```
+
+O bot posta um embed com membros, times com manager, número de resultados,
+competições ativas e os últimos placares. Ele **se edita sozinho**:
+
+- a cada 5 minutos,
+- logo depois de `/resultado`, `/desfazer-resultado`, `/give-team` e `/remove-team`,
+- e quando você roda `/dashboard atualizar`.
+
+O painel é único por canal (rodar `/dashboard criar` de novo reaproveita a mesma
+mensagem). Use `/dashboard remover` para o bot parar de atualizar aquele canal.
+
+## Tickets
+
+```
+/ticket painel canal:#suporte
+```
+
+Posta o painel **📩 Suporte PSAL** com as categorias **Concept**, **Suporte**,
+**Adiamento** e **Resgate** em um menu de seleção. Ao escolher uma categoria:
+
+- O bot cria o canal (`concept-0001`, `suporte-0001`, `adiamento-0001`,
+  `resgate-0001`) dentro da categoria **🎫 Tickets** (ou em
+  `TICKET_CATEGORY_ID`), visível só para quem abriu, para a equipe e para o bot.
+- A mensagem inicial mostra a categoria, as instruções específicas dela e os
+  botões **Assumir** (a equipe marca quem está atendendo) e **Fechar**.
+- Cada pessoa só pode ter **um ticket aberto** por vez.
+
+Ao fechar (botão, `/ticket fechar` ou `/close` dentro do ticket):
+
+- O bot pede o motivo, gera um **histórico HTML** com todas as mensagens e
+  envia para `TICKET_LOG_CHANNEL_ID` (ou por DM para quem abriu, se não houver
+  canal de log).
+- O canal é apagado 5 segundos depois.
+
+Quem vê os tickets:
+
+- os cargos configurados em `TICKET_STAFF_ROLE_ID`; ou, se estiver vazio, os
+  cargos com permissão **Gerenciar Canais**;
+- administradores do servidor.
+
+| Variável no `.env` | Para quê |
+|---|---|
+| `TICKET_CATEGORY_ID` | Categoria onde os canais são criados |
+| `TICKET_STAFF_ROLE_ID` | Cargo da equipe que vê todos os tickets |
+| `TICKET_LOG_CHANNEL_ID` | Canal que recebe os históricos HTML |
+
+Dentro do ticket, `/ticket adicionar usuario:@x` libera o acesso para outra pessoa.
+
+## Moderação (estilo Loritta)
+
+| Comando | Permissão exigida | O que faz |
+|---|---|---|
+| `/kick usuario:<@x> [motivo]` | Expulsar membros | Expulsa do servidor |
+| `/ban usuario:<@x> [motivo] [apagar_mensagens]` | Banir membros | Bane (opcionalmente apaga 1–7 dias de mensagens) |
+| `/unban usuario:<@x> [motivo]` | Banir membros | Remove o banimento |
+| `/timeout usuario:<@x> duracao:<...> [motivo]` | Moderar membros | Silencia de 1 min a 7 dias |
+| `/clear quantidade:<1-100>` | Gerenciar mensagens | Apaga mensagens do canal |
+| `/close [motivo] [apagar:true]` | Gerenciar canais | Impede que as pessoas falem no canal (ou apaga em 5s) |
+| `/unlock [motivo]` | Gerenciar canais | Libera o canal para todos falarem de novo |
+
+Os comandos já aparecem no Discord só para quem tem a permissão. Além disso o bot
+checa **hierarquia de cargos**: ninguém pune alguém com cargo igual/superior, e o
+cargo do bot precisa estar acima do alvo. Quem for punido recebe uma DM explicando
+o motivo (quando a DM está aberta).
+
+Se quiser um **canal de log** das punições, defina `MOD_LOG_CHANNEL_ID` no `.env`
+com o ID do canal.
+
+## Quem é admin
+
+`/give-team` e `/remove-team` liberam para:
+
+- quem tem a permissão **Gerenciar Servidor**, ou
+- os IDs em `ADMIN_IDS` no `.env` (separados por vírgula).
+
+## Instalação
+
+Pré-requisito: Node.js 18+.
+
+1. Crie a aplicação em <https://discord.com/developers/applications>:
+   - **Bot** → *Reset Token* → copie o token.
+   - **General Information** → copie o *Application ID*.
+2. Convide o bot com `bot` + `applications.commands` e as permissões
+   *Enviar mensagens*, *Inserir links*, *Ler histórico* e, para cargos,
+   *Gerenciar cargos*.
+3. Configure e rode:
+
+```bash
+cp .env.example .env      # ou use o CONFIGURAR.bat
+npm install
+npm run deploy            # registra/atualiza os comandos
+npm start
+```
+
+No Windows, os atalhos `CONFIGURAR.bat` e `INICIAR-BOT.bat` fazem isso sozinhos.
+
+## Rodar 24 horas no PC (Windows)
+
+O bot já foi configurado para se virar sozinho:
+
+- **Abre junto com o Windows** (atalho na pasta *Inicializar* do usuário).
+- **Reinicia sozinho** se cair: o `rodar-bot.bat` fica em loop e tenta de novo a cada 10s.
+- **Roda escondido**, sem janela para fechar sem querer.
+- **Uma instância só**: se você abrir de novo, ele avisa e não duplica (dois processos
+  ao mesmo tempo sobrescreveriam o `data/db.json`).
+- **Suspensão desativada na tomada**, para o PC não dormir e derrubar o bot.
+
+Arquivos úteis:
+
+| Arquivo | Para quê |
+|---|---|
+| `INICIAR-BOT.bat` | Liga o bot em segundo plano |
+| `PARAR-BOT.bat` | Para o bot |
+| `data/bot.log` | Log normal (com data/hora) |
+| `data/erros.log` | Erros de inicialização/queda |
+
+Limitação: o PC precisa estar **ligado e com o Windows logado**. Se reiniciar, o bot
+volta no próximo login. Para ficar online 24h **sem o PC ligado**, siga
+**[deploy/ORACLE-24H.md](deploy/ORACLE-24H.md)** (Oracle Cloud grátis) ou o
+**[DEPLOY.md](DEPLOY.md)** (Railway/VPS).
+
+## Personalizando
+
+### Times e competições
+
+Tudo em `config/competitions.json`. Cada competição tem `key`, `name`, `short`,
+`emoji`, `kind` (`clube` ou `selecao`) e a lista de `teams`:
+
+```json
+{
+  "key": "sul-americana",
+  "name": "Sul-Americana",
+  "short": "SUL",
+  "emoji": "🏆",
+  "kind": "clube",
+  "teams": [
+    { "name": "Athletico-PR", "short": "CAP" },
+    { "name": "Independiente", "short": "IND" }
+  ]
+}
+```
+
+Para reaproveitar os times de outra competição, use `"teamsFrom": "brasileirao"`
+no lugar de `teams` (é o que a Copa do Brasil faz).
+
+Depois de mudar, reinicie o bot (`npm start`); não precisa rodar o deploy de novo
+a menos que tenha mudado algum comando.
+
+### Outros ajustes
+
+- **Tempo do convite**: `INVITE_TTL_MINUTES` no `.env`.
+- **Cargos automáticos**: `AUTO_TEAM_ROLES=true` cria `⚽ Time · SIGLA` por time.
+- **Dados**: `data/db.json` (times, elencos e convites). Dados antigos são
+  migrados automaticamente para o Brasileirão.
+
+## Hospedagem
+
+Guia completo em **[DEPLOY.md](DEPLOY.md)**: criar o app no Discord, Railway,
+Render, Oracle Cloud e checklist.
+
+## Estrutura
+
+```
+src/
+  index.js                     # cliente Discord + handlers
+  deploy-commands.js           # registro dos slash commands
+  config.js                    # env + competições + cores
+  db.js                        # persistência em JSON atômica
+  migrate.js                   # migração de dados antigos
+  teams.js                     # times/elencos/convites por competição
+  resolve.js                   # descobre o time do usuário na competição
+  choices.js                   # autocomplete de competição/time
+  ui.js                        # embeds de time
+  roles.js                     # cargos por time + competição
+  permissions.js               # quem pode dar/remover times
+  standings.js                 # classificação calculada dos resultados
+  scorers.js                   # artilharia a partir dos relatórios
+  report.js                    # lê/formata o relatório da partida
+  pending-results.js           # formulários de resultado em aberto
+  panels.js                    # painel fixo da tabela
+  welcome.js                   # embed + envio de boas-vindas
+  dashboard.js                 # painel de estatísticas automático
+  logger.js                    # log síncrono em data/bot.log
+  moderation.js                # helpers de punição/log/DM
+  commands/                    # give-team, remove-team, contract, team,
+                               # release, leave, teams, resultado, tabela,
+                               # artilharia, desfazer-resultado, kick, ban,
+                               # unban, timeout, clear, close, unlock,
+                               # boas-vindas, embed, dashboard
+  interactions/contract-buttons.js  # botões Aceitar/Recusar
+  interactions/result-modal.js # formulário do relatório da partida
+tests/smoke.mjs                # testes das regras (usa data-test/)
+```
+
+## Teste rápido
+
+```bash
+npm test
+```

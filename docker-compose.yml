@@ -1,0 +1,18 @@
+services:
+  bot:
+    build: .
+    container_name: futebol-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - DATA_DIR=/app/data
+    volumes:
+      # dados (times, elencos, resultados, tickets) ficam no host e sobrevivem a updates
+      - ./data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

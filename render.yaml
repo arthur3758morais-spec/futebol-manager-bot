@@ -1,0 +1,22 @@
+# ATENÇÃO: no plano free, serviços web hibernam após ~15 min sem tráfego.
+# Um bot hibernando fica offline. Use plano pago (Starter) ou prefira Railway.
+services:
+  - type: web
+    name: futebol-manager-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: GUILD_ID
+        sync: false
+      - key: INVITE_TTL_MINUTES
+        value: "15"
+      - key: AUTO_TEAM_ROLES
+        value: "true"
+      - key: DATA_DIR
+        value: /app/data
+    # Persistent disk é pago no Render. Sem ele, o db.json zera a cada deploy.

@@ -1,0 +1,47 @@
+import * as giveTeam from './give-team.js';
+import * as removeTeam from './remove-team.js';
+import * as contract from './contract.js';
+import * as team from './team.js';
+import * as release from './release.js';
+import * as leave from './leave.js';
+import * as teams from './teams.js';
+import * as resultado from './resultado.js';
+import * as tabela from './tabela.js';
+import * as artilharia from './artilharia.js';
+import * as desfazerResultado from './desfazer-resultado.js';
+import * as kick from './kick.js';
+import * as ban from './ban.js';
+import * as unban from './unban.js';
+import * as timeout from './timeout.js';
+import * as clear from './clear.js';
+import * as close from './close.js';
+import * as unlock from './unlock.js';
+import * as ticket from './ticket.js';
+import * as boasVindas from './boas-vindas.js';
+import * as embed from './embed.js';
+import * as dashboard from './dashboard.js';
+
+export const commands = [
+  giveTeam,
+  removeTeam,
+  contract,
+  team,
+  release,
+  leave,
+  teams,
+  resultado,
+  tabela,
+  artilharia,
+  desfazerResultado,
+  kick,
+  ban,
+  unban,
+  timeout,
+  clear,
+  close,
+  unlock,
+  ticket,
+  boasVindas,
+  embed,
+  dashboard,
+];
