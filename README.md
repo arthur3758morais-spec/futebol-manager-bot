@@ -308,7 +308,8 @@ a menos que tenha mudado algum comando.
 ## Hospedagem
 
 Guia completo em **[DEPLOY.md](DEPLOY.md)**: criar o app no Discord, Railway,
-Render, Oracle Cloud e checklist.
+Render, Oracle Cloud e checklist. Para o caminho **GitHub + host grátis** (sem
+cartão), veja **[deploy/GITHUB-24H.md](deploy/GITHUB-24H.md)**.
 
 ## Estrutura
 
