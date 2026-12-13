@@ -17,6 +17,7 @@ Mundo** ao mesmo tempo — cada competição é independente.
 | 🇪🇺 Champions League | clubes | 16 |
 | 🇪🇺 Eurocopa | seleções | 16 |
 | 🌍 Copa do Mundo | seleções | 20 |
+| 🌐 AFCOPA | seleções | 20 (África + Américas) |
 
 Dá para adicionar quantas quiser em `config/competitions.json`.
 

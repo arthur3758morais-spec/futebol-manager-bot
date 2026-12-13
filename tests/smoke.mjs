@@ -40,17 +40,21 @@ load();
 /* ------------------------------ configuração ----------------------------- */
 
 const comps = competitions();
-assert.equal(comps.length, 6, '6 competições');
+assert.equal(comps.length, 7, '7 competições');
 
 const brasileirao = getCompetition('brasileirao');
 const copaDoBrasil = getCompetition('copa-do-brasil');
 const euro = getCompetition('euro');
 const copa = getCompetition('copa-do-mundo');
+const afcopa = getCompetition('afcopa');
 
 assert.equal(brasileirao.teams.length, 20, 'Brasileirão com 20 clubes');
 assert.equal(copaDoBrasil.teams.length, 20, 'Copa do Brasil herda os clubes');
 assert.ok(euro.teams.some((t) => t.name === 'Portugal'), 'Euro tem seleções');
 assert.ok(copa.teams.some((t) => t.name === 'Brasil'), 'Copa tem seleções');
+assert.equal(afcopa.teams.length, 20, 'AFCOPA com 20 seleções');
+assert.ok(afcopa.teams.some((t) => t.name === 'Marrocos'), 'AFCOPA tem seleções africanas');
+assert.ok(afcopa.teams.some((t) => t.name === 'Brasil'), 'AFCOPA tem seleções das Américas');
 
 assert.equal(getCompetition('Copa do Mundo'), copa, 'aceita nome');
 assert.equal(getCompetition('copa-do-mundo'), copa, 'aceita key');

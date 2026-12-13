@@ -31,6 +31,17 @@ const FLAGS = [
   ['cor', 'kr'],
   ['sen', 'sn'],
   ['equ', 'ec'],
+  ['egi', 'eg'],
+  ['alg', 'dz'],
+  ['nga', 'ng'],
+  ['cmr', 'cm'],
+  ['gan', 'gh'],
+  ['civ', 'ci'],
+  ['afs', 'za'],
+  ['tun', 'tn'],
+  ['can', 'ca'],
+  ['chi', 'cl'],
+  ['per', 'pe'],
 ];
 
 const headers = { Authorization: `Bot ${token}` };

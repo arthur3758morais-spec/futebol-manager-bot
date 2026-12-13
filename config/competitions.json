@@ -139,5 +139,34 @@
       { "name": "Senegal", "short": "SEN" },
       { "name": "Equador", "short": "EQU" }
     ]
+  },
+  {
+    "key": "afcopa",
+    "name": "AFCOPA",
+    "short": "AFC",
+    "emoji": "🌐",
+    "kind": "selecao",
+    "teams": [
+      { "name": "Marrocos", "short": "MAR" },
+      { "name": "Senegal", "short": "SEN" },
+      { "name": "Egito", "short": "EGI" },
+      { "name": "Argélia", "short": "ALG" },
+      { "name": "Nigéria", "short": "NGA" },
+      { "name": "Camarões", "short": "CMR" },
+      { "name": "Gana", "short": "GAN" },
+      { "name": "Costa do Marfim", "short": "CIV" },
+      { "name": "África do Sul", "short": "AFS" },
+      { "name": "Tunísia", "short": "TUN" },
+      { "name": "Brasil", "short": "BRA" },
+      { "name": "Argentina", "short": "ARG" },
+      { "name": "Uruguai", "short": "URU" },
+      { "name": "Colômbia", "short": "COL" },
+      { "name": "Equador", "short": "EQU" },
+      { "name": "México", "short": "MEX" },
+      { "name": "Estados Unidos", "short": "EUA" },
+      { "name": "Canadá", "short": "CAN" },
+      { "name": "Chile", "short": "CHI" },
+      { "name": "Peru", "short": "PER" }
+    ]
   }
 ]
