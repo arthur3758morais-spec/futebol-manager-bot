@@ -46,6 +46,7 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 | `/free-agent posicao:<texto livre> [mensagem]` | jogadores | Publica seu anúncio no canal `#free_agents` |
 | `/free-agents [posicao]` | todos | Lista os agentes livres (dá para filtrar por posição) |
 | `/free-agent-sair` | jogadores | Sai da lista e apaga seu anúncio |
+| `/scouting [competicao] [posicao]` | só manager | Mostra seu time, elenco e agentes livres |
 | `/teams [competicao]` | todos | Lista competições ou os times de uma delas |
 | `/resultado competicao casa gols_casa fora gols_fora` | admin | Abre o formulário do relatório e lança o jogo |
 | `/artilharia [competicao]` | todos | Gols e assistências dos relatórios lançados |
@@ -85,6 +86,17 @@ Quem está sem time se anuncia no canal **#free_agents**:
 |---|---|
 | `FREE_AGENT_CHANNEL_ID` | ID do canal dos anúncios (opcional) |
 | `FREE_AGENT_CHANNEL_NAME` | Nome do canal quando o ID não é definido (padrão: `free_agents`) |
+
+## Scouting
+
+Se você é manager, o `/scouting` mostra só para você:
+
+- o **time que você gerencia** e a competição;
+- o **elenco** atual e a classificação;
+- os **agentes livres** anunciados (dá para filtrar com `/scouting posicao:atacante`).
+
+Se você gerencia mais de um time, escolha a competição com
+`/scouting competicao:<...>`.
 
 ## Classificação automática
 
