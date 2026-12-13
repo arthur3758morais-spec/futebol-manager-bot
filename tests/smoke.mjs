@@ -119,33 +119,41 @@ assert.equal(resolveTeamRef('nada'), undefined);
 /* ------------------------------ agentes livres --------------------------- */
 
 const {
-  POSITIONS,
+  MAX_POSITION_LENGTH,
   getFreeAgent,
-  getPosition,
   listFreeAgents,
+  normalizePosition,
   removeFreeAgent,
   setFreeAgent,
+  setFreeAgentMessage,
 } = await import('../src/free-agents.js');
 
-assert.equal(POSITIONS.length, 7, '7 posições');
-assert.equal(getPosition('ata').name, 'Atacante');
-assert.equal(getPosition('Atacante').key, 'ATA');
-assert.equal(getPosition('nada'), undefined);
+assert.equal(normalizePosition('  Atacante   rápido '), 'Atacante rápido', 'posição é livre');
+assert.equal(normalizePosition('   '), undefined);
+assert.equal(normalizePosition('x'.repeat(60)).length, MAX_POSITION_LENGTH);
 
 assert.equal(getFreeAgent('user-9'), undefined);
-const agent = setFreeAgent('user-9', 'ATA');
-assert.equal(agent.position, 'ATA');
+const agent = setFreeAgent('user-9', 'Atacante', 'Jogo de segunda a sexta');
+assert.equal(agent.position, 'Atacante');
+assert.equal(agent.description, 'Jogo de segunda a sexta');
 assert.equal(agent.createdAt, agent.updatedAt);
 assert.equal(listFreeAgents().length, 1);
 
-setFreeAgent('user-10', 'GOL');
-assert.equal(setFreeAgent('user-9', 'GOL').createdAt, agent.createdAt, 'atualizar mantém a data');
-assert.equal(listFreeAgents({ position: 'GOL' }).length, 2);
-assert.equal(listFreeAgents({ position: 'ATA' }).length, 0);
-assert.equal(removeFreeAgent('user-9'), true);
+setFreeAgent('user-10', 'GK');
+assert.equal(setFreeAgent('user-9', 'Ponta direita').createdAt, agent.createdAt, 'mantém a data');
+assert.equal(getFreeAgent('user-9').description, null, 'atualização sem recado limpa o recado');
+assert.equal(listFreeAgents({ position: 'ponta' }).length, 1);
+assert.equal(listFreeAgents({ position: 'atac' }).length, 0);
+assert.equal(listFreeAgents({ position: 'gol' }).length, 0);
+
+setFreeAgentMessage('user-9', { channelId: 'canal-1', messageId: 'msg-1' });
+assert.equal(getFreeAgent('user-9').messageId, 'msg-1');
+
+const removedAgent = removeFreeAgent('user-9');
+assert.equal(removedAgent.messageId, 'msg-1');
 assert.equal(getFreeAgent('user-9'), undefined);
 assert.equal(listFreeAgents().length, 1);
-assert.equal(removeFreeAgent('user-9'), false);
+assert.equal(removeFreeAgent('user-9'), undefined);
 
 /* --------------------------------- remoção -------------------------------- */
 

@@ -33,6 +33,8 @@ export const config = {
   ticketCategoryId: process.env.TICKET_CATEGORY_ID ?? '',
   ticketStaffRoleId: process.env.TICKET_STAFF_ROLE_ID ?? '',
   ticketLogChannelId: process.env.TICKET_LOG_CHANNEL_ID ?? '',
+  freeAgentChannelId: process.env.FREE_AGENT_CHANNEL_ID ?? '',
+  freeAgentChannelName: process.env.FREE_AGENT_CHANNEL_NAME ?? 'free_agents',
   adminIds: (process.env.ADMIN_IDS ?? '')
     .split(',')
     .map((id) => id.trim())

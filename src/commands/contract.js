@@ -9,7 +9,7 @@ import {
 import { COLORS, config } from '../config.js';
 import { resolveManagerTeam } from '../resolve.js';
 import { createInvite, getCompetition, getManagerTeams, getPlayerTeam } from '../teams.js';
-import { getFreeAgent, getPosition } from '../free-agents.js';
+import { getFreeAgent } from '../free-agents.js';
 
 export const data = new SlashCommandBuilder()
   .setName('contract')
@@ -129,11 +129,11 @@ export async function execute(interaction) {
     .setFooter({ text: `Convite válido por ${Math.round(config.inviteTtlMs / 60_000)} minutos` })
     .setTimestamp();
 
-  const freeAgentPosition = getPosition(getFreeAgent(target.id)?.position);
-  if (freeAgentPosition) {
+  const freeAgent = getFreeAgent(target.id);
+  if (freeAgent) {
     embed.addFields({
       name: 'Posição',
-      value: `${freeAgentPosition.emoji} ${freeAgentPosition.name} (${freeAgentPosition.key})`,
+      value: freeAgent.position,
       inline: true,
     });
   }

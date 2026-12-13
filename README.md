@@ -43,9 +43,9 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 | `/team [time]` | todos | Mostra um time ou todos os seus times |
 | `/release usuario:<@pessoa> [competicao]` | só manager | Dispensa um jogador |
 | `/leave [competicao]` | jogadores | Sai do time em que está |
-| `/free-agent posicao:<posição>` | jogadores | Entra na lista de agentes livres com sua posição |
+| `/free-agent posicao:<texto livre> [mensagem]` | jogadores | Publica seu anúncio no canal `#free_agents` |
 | `/free-agents [posicao]` | todos | Lista os agentes livres (dá para filtrar por posição) |
-| `/free-agent-sair` | jogadores | Sai da lista de agentes livres |
+| `/free-agent-sair` | jogadores | Sai da lista e apaga seu anúncio |
 | `/teams [competicao]` | todos | Lista competições ou os times de uma delas |
 | `/resultado competicao casa gols_casa fora gols_fora` | admin | Abre o formulário do relatório e lança o jogo |
 | `/artilharia [competicao]` | todos | Gols e assistências dos relatórios lançados |
@@ -65,18 +65,26 @@ Todos os comandos são slash commands, com autocomplete de competição e de tim
 
 ## Agentes livres
 
-Quem está sem time pode se anunciar informando a posição:
+Quem está sem time se anuncia no canal **#free_agents**:
 
 ```bash
-/free-agent posicao:ATA
+/free-agent posicao:Atacante mensagem:Jogo de segunda a sexta
 ```
 
-As posições são `GOL`, `ZAG`, `LAT`, `VOL`, `MEI`, `PON` e `ATA`. O anúncio é
-removido automaticamente quando a pessoa assina com um time, e também pode ser
-encerrado com `/free-agent-sair`.
+- A **posição é texto livre** — pode escrever `Atacante`, `GK`, `Ponta direita`,
+  `Zagueiro e volante` etc.
+- O anúncio é postado **só no canal `free_agents`**. Rodar o comando de novo
+  **edita** o mesmo anúncio, sem floodar o canal.
+- O `mensagem` é opcional.
+- O anúncio é apagado automaticamente quando a pessoa assina com um time, e
+  também com `/free-agent-sair`.
+- Qualquer pessoa consulta a lista com `/free-agents` (ou
+  `/free-agents posicao:atacante`). A resposta é só para quem usou o comando.
 
-Qualquer pessoa consulta a lista com `/free-agents` (ou `/free-agents posicao:GOL`).
-Quem estiver anunciado aparece no convite de `/contract` com a posição.
+| Variável no `.env` | Para quê |
+|---|---|
+| `FREE_AGENT_CHANNEL_ID` | ID do canal dos anúncios (opcional) |
+| `FREE_AGENT_CHANNEL_NAME` | Nome do canal quando o ID não é definido (padrão: `free_agents`) |
 
 ## Classificação automática
 

@@ -1,24 +1,27 @@
+import { config } from './config.js';
 import { getDb, save } from './db.js';
 import { slugify } from './teams.js';
 
-/** Posições usadas nos anúncios de agente livre. */
-export const POSITIONS = [
-  { key: 'GOL', name: 'Goleiro', emoji: '🧤' },
-  { key: 'ZAG', name: 'Zagueiro', emoji: '🛡️' },
-  { key: 'LAT', name: 'Lateral', emoji: '↔️' },
-  { key: 'VOL', name: 'Volante', emoji: '⚙️' },
-  { key: 'MEI', name: 'Meia', emoji: '🎯' },
-  { key: 'PON', name: 'Ponta', emoji: '🏃' },
-  { key: 'ATA', name: 'Atacante', emoji: '⚽' },
-];
+export const MAX_POSITION_LENGTH = 40;
+export const MAX_DESCRIPTION_LENGTH = 200;
 
-export function getPosition(input) {
-  if (!input) return undefined;
-  const key = slugify(input);
+/** Deixa a posição digitada livre, só arrumando espaços e limitando o tamanho. */
+export function normalizePosition(input) {
+  const text = String(input ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-  return POSITIONS.find(
-    (position) => slugify(position.key) === key || slugify(position.name) === key,
-  );
+  if (!text) return undefined;
+  return text.slice(0, MAX_POSITION_LENGTH);
+}
+
+export function normalizeDescription(input) {
+  const text = String(input ?? '')
+    .replace(/\r\n/g, '\n')
+    .trim();
+
+  if (!text) return null;
+  return text.slice(0, MAX_DESCRIPTION_LENGTH);
 }
 
 export function getFreeAgent(userId) {
@@ -26,8 +29,8 @@ export function getFreeAgent(userId) {
 }
 
 /** Publica ou atualiza o anúncio de agente livre do usuário. */
-export function setFreeAgent(userId, positionKey) {
-  const position = getPosition(positionKey);
+export function setFreeAgent(userId, positionInput, descriptionInput) {
+  const position = normalizePosition(positionInput);
   if (!position) return undefined;
 
   const db = getDb();
@@ -37,32 +40,78 @@ export function setFreeAgent(userId, positionKey) {
   const now = Date.now();
 
   db.freeAgents[userId] = {
-    position: position.key,
+    position,
+    description: normalizeDescription(descriptionInput),
     createdAt: previous?.createdAt ?? now,
     updatedAt: now,
+    channelId: previous?.channelId,
+    messageId: previous?.messageId,
   };
 
   save();
   return db.freeAgents[userId];
 }
 
-/** Tira o usuário da lista; retorna true se ele estava nela. */
+/** Guarda onde o anúncio foi postado, para poder editar/apagar depois. */
+export function setFreeAgentMessage(userId, { channelId, messageId }) {
+  const entry = getDb().freeAgents?.[userId];
+  if (!entry) return undefined;
+
+  entry.channelId = channelId;
+  entry.messageId = messageId;
+  save();
+  return entry;
+}
+
+/** Tira o usuário da lista; retorna o anúncio removido (ou undefined). */
 export function removeFreeAgent(userId) {
   const db = getDb();
-  if (!db.freeAgents?.[userId]) return false;
+  const entry = db.freeAgents?.[userId];
+  if (!entry) return undefined;
 
   delete db.freeAgents[userId];
   if (Object.keys(db.freeAgents).length === 0) delete db.freeAgents;
   save();
-  return true;
+  return entry;
 }
 
-/** Agentes livres, opcionalmente filtrados por posição. */
+/** Agentes livres, opcionalmente filtrados por um trecho da posição. */
 export function listFreeAgents({ position } = {}) {
-  const filter = position ? getPosition(position) : undefined;
+  const query = slugify(position ?? '');
 
   return Object.entries(getDb().freeAgents ?? {})
     .map(([userId, entry]) => ({ userId, ...entry }))
-    .filter((entry) => !filter || entry.position === filter.key)
+    .filter((entry) => !query || slugify(entry.position ?? '').includes(query))
     .sort((a, b) => a.createdAt - b.createdAt || a.userId.localeCompare(b.userId));
+}
+
+/** Acha o canal #free_agents (ID no .env ou pelo nome). */
+export function resolveFreeAgentChannel(guild) {
+  if (!guild) return undefined;
+
+  if (config.freeAgentChannelId) {
+    const byId = guild.channels.cache.get(config.freeAgentChannelId);
+    if (byId?.isSendable?.()) return byId;
+  }
+
+  const name = (config.freeAgentChannelName || 'free_agents').toLowerCase();
+
+  return guild.channels.cache.find(
+    (channel) => channel.name?.toLowerCase() === name && channel.isSendable?.(),
+  );
+}
+
+/** Apaga o anúncio antigo (se ainda existir). */
+export async function deleteFreeAgentAnnouncement(client, entry) {
+  if (!entry?.channelId || !entry?.messageId) return;
+
+  try {
+    const channel = await client.channels.fetch(entry.channelId).catch(() => null);
+    if (!channel?.isSendable?.()) return;
+
+    const message = await channel.messages.fetch(entry.messageId).catch(() => null);
+    await message?.delete().catch(() => {});
+  } catch {
+    // anúncio já foi apagado ou o bot perdeu acesso ao canal
+  }
 }
