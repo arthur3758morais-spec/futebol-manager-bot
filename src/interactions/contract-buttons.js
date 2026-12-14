@@ -1,5 +1,5 @@
 import { EmbedBuilder, MessageFlags } from 'discord.js';
-import { COLORS, config } from '../config.js';
+import { COLORS } from '../config.js';
 import {
   addPlayer,
   deleteInvite,
@@ -79,7 +79,7 @@ export async function handleContractButton(interaction) {
       interaction,
       new EmbedBuilder()
         .setColor(COLORS.neutral)
-        .setTitle('Convite recusado')
+        .setTitle('❌ Proposta recusada')
         .setDescription(`Você recusou jogar no **${team.name}** (${compName}).`),
     );
   }
@@ -138,12 +138,13 @@ export async function handleContractButton(interaction) {
     interaction,
     new EmbedBuilder()
       .setColor(COLORS.success)
-      .setTitle('✅ Bem-vindo ao time!')
-      .setDescription(
-        `Você agora joga no **${team.name}** na **${compName}**.\n` +
-          `Manager: <@${invite.managerId}>`,
+      .setTitle('✅ Contrato assinado')
+      .setDescription(`Bem-vindo ao **${team.name}**!`)
+      .addFields(
+        { name: '🏆 Competição', value: compName, inline: true },
+        { name: '👔 Manager', value: `<@${invite.managerId}>`, inline: true },
       )
-      .setFooter({ text: `O convite valia ${Math.round(config.inviteTtlMs / 60_000)} min` })
+      .setFooter({ text: `Convite ${invite.id}` })
       .setTimestamp(),
   );
 }

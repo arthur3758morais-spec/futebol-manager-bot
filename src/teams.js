@@ -183,6 +183,35 @@ export function getInvite(id) {
   return getDb().invites[id];
 }
 
+/** Convites pendentes de um time para uma pessoa. */
+export function findInvites({ teamKey, targetId }) {
+  return Object.values(getDb().invites).filter(
+    (invite) => invite.teamKey === teamKey && invite.targetId === targetId,
+  );
+}
+
+/** Guarda a mensagem do convite para poder editar/apagar depois. */
+export function setInviteMessage(id, { channelId, messageId }) {
+  const invite = getDb().invites[id];
+  if (!invite) return undefined;
+
+  invite.channelId = channelId;
+  invite.messageId = messageId;
+  save();
+  return invite;
+}
+
+/** Apaga a mensagem do convite no Discord (se ela ainda existir). */
+export async function deleteInviteMessage(client, invite) {
+  if (!invite?.channelId || !invite?.messageId) return;
+
+  const channel = await client.channels.fetch(invite.channelId).catch(() => null);
+  if (!channel?.isTextBased?.()) return;
+
+  const message = await channel.messages.fetch(invite.messageId).catch(() => null);
+  await message?.delete().catch(() => {});
+}
+
 export function deleteInvite(id) {
   if (!getDb().invites[id]) return;
   delete getDb().invites[id];

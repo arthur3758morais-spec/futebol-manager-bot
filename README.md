@@ -27,7 +27,8 @@ Dá para adicionar quantas quiser em `config/competitions.json`.
 2. O fulano vira o **manager** e recebe o cargo `⚽ Brasil · COPA`.
 3. O manager usa `/contract usuario:@jogador` (a competição é automática se ele só
    gerencia um time; com vários, ele escolhe no `competicao:`).
-4. O convidado aceita pelos botões na DM e entra no elenco.
+4. O convite aparece no canal **#contracts** com os botões **Assinar contrato** e
+   **Recusar**. Se o canal não existir, o bot cria.
 5. Convites expiram em 15 minutos (configurável).
 
 Regras: um manager por time **por competição**, um time por jogador **por
@@ -39,7 +40,7 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 |---|---|---|
 | `/give-team usuario:<@pessoa> competicao:<nome> time:<nome>` | admin | Entrega o time — a pessoa vira manager |
 | `/remove-team competicao:<nome> time:<nome>` | admin | Apaga o time e libera os jogadores |
-| `/contract usuario:<@pessoa> [competicao]` | só manager | Convida alguém para o seu time |
+| `/contract usuario:<@pessoa> [competicao]` | só manager | Envia a proposta no canal `#contracts` |
 | `/team [time]` | todos | Mostra um time ou todos os seus times |
 | `/release usuario:<@pessoa> [competicao]` | só manager | Dispensa um jogador |
 | `/leave [competicao]` | jogadores | Sai do time em que está |
@@ -392,6 +393,8 @@ a menos que tenha mudado algum comando.
 ### Outros ajustes
 
 - **Tempo do convite**: `INVITE_TTL_MINUTES` no `.env`.
+- **Canal de contratos**: `CONTRACT_CHANNEL_ID` (ID) ou `CONTRACT_CHANNEL_NAME`
+  (padrão: `contracts`). Se o canal não existir, o bot cria na primeira proposta.
 - **Cargos automáticos**: `AUTO_TEAM_ROLES=true` cria `⚽ Time · SIGLA` por time.
 - **Dados**: `data/db.json` (times, elencos e convites). Dados antigos são
   migrados automaticamente para o Brasileirão.

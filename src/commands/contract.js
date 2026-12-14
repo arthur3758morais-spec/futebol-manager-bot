@@ -8,7 +8,16 @@ import {
 } from 'discord.js';
 import { COLORS, config } from '../config.js';
 import { resolveManagerTeam } from '../resolve.js';
-import { createInvite, getCompetition, getManagerTeams, getPlayerTeam } from '../teams.js';
+import {
+  createInvite,
+  deleteInvite,
+  deleteInviteMessage,
+  findInvites,
+  getCompetition,
+  getManagerTeams,
+  getPlayerTeam,
+  setInviteMessage,
+} from '../teams.js';
 import { getFreeAgent } from '../free-agents.js';
 
 export const data = new SlashCommandBuilder()
@@ -47,6 +56,64 @@ function describeTeams(teams) {
       return `**${team.name}** (${comp?.name ?? team.compKey})`;
     })
     .join(', ');
+}
+
+/** Acha o canal #contracts (ID no .env, nome ou cria se não existir). */
+async function resolveContractChannel(interaction) {
+  const guild = interaction.guild;
+  if (!guild) return null;
+
+  if (config.contractChannelId) {
+    const byId = guild.channels.cache.get(config.contractChannelId);
+    if (byId?.isSendable?.()) return byId;
+  }
+
+  const name =
+    (config.contractChannelName || 'contracts')
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'contracts';
+
+  const existing = guild.channels.cache.find(
+    (channel) => channel.name?.toLowerCase() === name && channel.isSendable?.(),
+  );
+  if (existing) return existing;
+
+  return guild.channels
+    .create({
+      name,
+      topic: '📝 Propostas de contratação enviadas pelos managers.',
+      reason: `Canal de contratos criado por ${interaction.user.tag}`,
+    })
+    .catch(() => null);
+}
+
+function contractEmbed({ interaction, target, team, comp, invite, position }) {
+  const minutes = Math.round(config.inviteTtlMs / 60_000);
+
+  const embed = new EmbedBuilder()
+    .setColor(COLORS.gold)
+    .setAuthor({ name: `${interaction.guild?.name ?? 'Servidor'} · Contratos` })
+    .setTitle('📝 Proposta de contratação')
+    .setDescription(
+      `Olá, ${target}! 👋\n\n` +
+        `O manager ${interaction.user} quer você no **${team.name}** para disputar a ` +
+        `**${comp.name}**.\n\n**Aceita o contrato?**`,
+    )
+    .setThumbnail(target.displayAvatarURL({ size: 128 }))
+    .addFields(
+      { name: '🏆 Competição', value: `${comp.emoji} ${comp.name}`, inline: true },
+      { name: '🛡️ Time', value: `**${team.name}**`, inline: true },
+      { name: '👔 Manager', value: `<@${interaction.user.id}>`, inline: true },
+    )
+    .setFooter({ text: `Convite ${invite.id} · válido por ${minutes} minuto(s)` })
+    .setTimestamp();
+
+  if (position) {
+    embed.addFields({ name: '🎯 Posição', value: position, inline: true });
+  }
+
+  return embed;
 }
 
 export async function execute(interaction) {
@@ -109,39 +176,36 @@ export async function execute(interaction) {
     });
   }
 
+  // Se já existia um convite desse time para essa pessoa, apaga a mensagem antiga.
+  for (const old of findInvites({ teamKey: team.key, targetId: target.id })) {
+    await deleteInviteMessage(interaction.client, old);
+    deleteInvite(old.id);
+  }
+
+  const channel = await resolveContractChannel(interaction);
+
   const invite = createInvite({
     teamKey: team.key,
     compKey: team.compKey,
     managerId: interaction.user.id,
     targetId: target.id,
     guildId: interaction.guildId,
-    channelId: interaction.channelId,
+    channelId: channel?.id ?? null,
   });
 
-  const embed = new EmbedBuilder()
-    .setColor(COLORS.gold)
-    .setTitle(`${comp.emoji} Proposta de contratação`)
-    .setDescription(
-      `**${interaction.user.username}** te convidou para jogar no **${team.name}** ` +
-        `na **${comp.name}**.\n\nAceita?`,
-    )
-    .addFields({ name: 'Manager', value: `<@${interaction.user.id}>`, inline: true })
-    .setFooter({ text: `Convite válido por ${Math.round(config.inviteTtlMs / 60_000)} minutos` })
-    .setTimestamp();
-
-  const freeAgent = getFreeAgent(target.id);
-  if (freeAgent) {
-    embed.addFields({
-      name: 'Posição',
-      value: freeAgent.position,
-      inline: true,
-    });
-  }
+  const embed = contractEmbed({
+    interaction,
+    target,
+    team,
+    comp,
+    invite,
+    position: getFreeAgent(target.id)?.position,
+  });
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`contract:accept:${invite.id}`)
-      .setLabel('Aceitar')
+      .setLabel('Assinar contrato')
       .setEmoji('✅')
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
@@ -151,36 +215,70 @@ export async function execute(interaction) {
       .setStyle(ButtonStyle.Danger),
   );
 
-  let delivered = false;
-  try {
-    await target.send({ embeds: [embed], components: [row] });
-    delivered = true;
-  } catch {
-    delivered = false;
+  const minutes = Math.round(config.inviteTtlMs / 60_000);
+  let delivered = 'channel';
+
+  if (channel) {
+    try {
+      const message = await channel.send({
+        content: `📨 <@${target.id}> você recebeu uma proposta de contratação!`,
+        embeds: [embed],
+        components: [row],
+      });
+
+      setInviteMessage(invite.id, { channelId: message.channelId, messageId: message.id });
+    } catch {
+      delivered = null;
+    }
+  } else {
+    delivered = null;
   }
 
   if (!delivered) {
-    const channel = interaction.channel;
-    if (!channel?.isSendable?.()) {
+    try {
+      await target.send({ embeds: [embed], components: [row] });
+      delivered = 'dm';
+    } catch {
+      delivered = null;
+    }
+  }
+
+  if (!delivered) {
+    const here = interaction.channel;
+    if (!here?.isSendable?.()) {
       return interaction.editReply({
         content:
-          `⚠️ Não consegui entregar o convite: a DM de ${target} está fechada e aqui eu não posso enviar mensagem.`,
+          `⚠️ Não consegui entregar a proposta: o canal \`#${config.contractChannelName}\` ` +
+          `não está disponível e a DM de ${target} está fechada.`,
       });
     }
 
     try {
-      await channel.send({ content: `${target}`, embeds: [embed], components: [row] });
-      delivered = true;
+      const message = await here.send({
+        content: `📨 <@${target.id}> você recebeu uma proposta de contratação!`,
+        embeds: [embed],
+        components: [row],
+      });
+
+      setInviteMessage(invite.id, { channelId: message.channelId, messageId: message.id });
+      delivered = 'here';
     } catch {
       return interaction.editReply({
-        content: `⚠️ Não consegui entregar o convite para ${target}. Confira minhas permissões no canal.`,
+        content: `⚠️ Não consegui entregar a proposta para ${target}. Confira minhas permissões.`,
       });
     }
   }
 
+  const where =
+    delivered === 'channel'
+      ? `em <#${channel.id}>`
+      : delivered === 'dm'
+        ? 'por DM'
+        : 'neste canal';
+
   return interaction.editReply({
     content:
-      `📨 Convite enviado para ${target} — **${team.name}** (${comp.name}). ` +
-      `Expira em ${Math.round(config.inviteTtlMs / 60_000)} min.`,
+      `📨 Proposta de **${team.name}** (${comp.name}) enviada ${where} para ${target}.\n` +
+      `Expira em ${minutes} min.`,
   });
 }
