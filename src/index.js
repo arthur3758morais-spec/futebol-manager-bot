@@ -14,6 +14,7 @@ import { handleResultModal } from './interactions/result-modal.js';
 import { handleTicketButton, handleTicketCloseModal, handleTicketSelect } from './tickets.js';
 import { sendWelcome } from './welcome.js';
 import { refreshDashboards } from './dashboard.js';
+import { handleHoneypotMessage } from './honeypot.js';
 
 installFileConsole();
 
@@ -79,6 +80,10 @@ function createClient(intents) {
     sendWelcome(member).catch((err) => console.error('[welcome]', err.message));
   });
 
+  client.on(Events.MessageCreate, (message) => {
+    handleHoneypotMessage(message).catch((err) => console.error('[honeypot]', err.message));
+  });
+
   client.on(Events.InteractionCreate, async (interaction) => {
     try {
       if (interaction.isAutocomplete()) {
@@ -135,9 +140,13 @@ function createClient(intents) {
   return client;
 }
 
-// GuildMembers é necessario para o boas-vindas; se nao estiver ativo no portal,
-// o login falha e tentamos de novo sem ele (boas-vindas fica desligado).
-let client = createClient([GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers]);
+// GuildMembers é necessário para o boas-vindas (e é privileged, pode estar
+// desligado no portal); GuildMessages é necessário para o honeypot e não é.
+let client = createClient([
+  GatewayIntentBits.Guilds,
+  GatewayIntentBits.GuildMembers,
+  GatewayIntentBits.GuildMessages,
+]);
 
 setInterval(() => {
   const removed = sweepInvites();
@@ -170,7 +179,7 @@ client.login(config.token).catch(async (err) => {
       // ignora
     }
 
-    client = createClient([GatewayIntentBits.Guilds]);
+    client = createClient([GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]);
     await client.login(config.token).catch((retryErr) => {
       console.error('❌ Falha no login:', retryErr.message);
       process.exit(1);

@@ -5,6 +5,7 @@ import * as freeAgent from './free-agent.js';
 import * as freeAgents from './free-agents.js';
 import * as freeAgentSair from './free-agent-sair.js';
 import * as scouting from './scouting.js';
+import * as honeypot from './honeypot.js';
 import * as team from './team.js';
 import * as release from './release.js';
 import * as leave from './leave.js';
@@ -33,6 +34,7 @@ export const commands = [
   freeAgents,
   freeAgentSair,
   scouting,
+  honeypot,
   team,
   release,
   leave,

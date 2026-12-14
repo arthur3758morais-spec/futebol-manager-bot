@@ -155,6 +155,49 @@ assert.equal(getFreeAgent('user-9'), undefined);
 assert.equal(listFreeAgents().length, 1);
 assert.equal(removeFreeAgent('user-9'), undefined);
 
+/* --------------------------------- honeypot ------------------------------- */
+
+const {
+  actionLabel,
+  configureHoneypot,
+  disableHoneypot,
+  getHoneypot,
+  recordCatch,
+  resetHoneypot,
+} = await import('../src/honeypot.js');
+
+assert.equal(getHoneypot().channelId, null);
+assert.equal(getHoneypot().action, 'timeout');
+
+configureHoneypot({
+  channelId: 'canal-hp',
+  logChannelId: 'canal-log',
+  action: 'kick',
+  timeoutMs: 60_000,
+});
+assert.equal(getHoneypot().channelId, 'canal-hp');
+assert.equal(getHoneypot().logChannelId, 'canal-log');
+assert.equal(getHoneypot().action, 'kick');
+
+recordCatch({ userId: 'hacker-1', userTag: 'hacker#1', action: 'kick', timeoutMs: 0, ok: true });
+recordCatch({ userId: 'hacker-1', userTag: 'hacker#1', action: 'kick', timeoutMs: 0, ok: true });
+recordCatch({ userId: 'hacker-2', userTag: 'hacker#2', action: 'kick', timeoutMs: 0, ok: false });
+assert.equal(getHoneypot().total, 2, 'só conta cada membro uma vez');
+assert.equal(getHoneypot().caught.length, 3);
+assert.equal(getHoneypot().caught[0].userId, 'hacker-2');
+
+assert.equal(actionLabel('timeout', 86_400_000), 'Silenciado por 1 dia(s)');
+assert.equal(actionLabel('kick', 0), 'Expulso');
+assert.equal(actionLabel('ban', 0), 'Banido');
+
+disableHoneypot();
+assert.equal(getHoneypot().channelId, null);
+assert.equal(getHoneypot().total, 2, 'desativar mantém a contagem');
+
+resetHoneypot();
+assert.equal(getHoneypot().total, 0);
+assert.deepEqual(getHoneypot().caught, []);
+
 /* --------------------------------- remoção -------------------------------- */
 
 removePlayer(team, 'user-1');
@@ -211,7 +254,7 @@ const legacy = {
 
 const { db, changed } = migrate(legacy);
 assert.ok(changed, 'migração marca alteração');
-assert.equal(db.version, 6);
+assert.equal(db.version, 7);
 assert.ok(db.teams['brasileirao:flamengo'], 'time antigo vai para o Brasileirão');
 assert.equal(db.teams['brasileirao:flamengo'].compKey, 'brasileirao');
 assert.equal(db.players.p1.brasileirao, 'brasileirao:flamengo');
@@ -222,6 +265,10 @@ assert.deepEqual(db.dashboards, []);
 assert.deepEqual(db.tickets, []);
 assert.equal(db.ticketCounter, 0);
 assert.deepEqual(db.freeAgents, {});
+assert.equal(db.honeypot.channelId, null);
+assert.equal(db.honeypot.action, 'timeout');
+assert.equal(db.honeypot.total, 0);
+assert.deepEqual(db.honeypot.caught, []);
 
 /* --------------------------- boas-vindas / cores -------------------------- */
 

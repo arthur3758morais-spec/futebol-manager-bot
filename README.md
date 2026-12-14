@@ -47,6 +47,7 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 | `/free-agents [posicao]` | todos | Lista os agentes livres (dá para filtrar por posição) |
 | `/free-agent-sair` | jogadores | Sai da lista e apaga seu anúncio |
 | `/scouting [competicao] [posicao]` | só manager | Mostra seu time, elenco e agentes livres |
+| `/honeypot configurar\|status\|desativar\|resetar` | admin | Canal armadilha para contas invadidas |
 | `/teams [competicao]` | todos | Lista competições ou os times de uma delas |
 | `/resultado competicao casa gols_casa fora gols_fora` | admin | Abre o formulário do relatório e lança o jogo |
 | `/artilharia [competicao]` | todos | Gols e assistências dos relatórios lançados |
@@ -97,6 +98,35 @@ Se você é manager, o `/scouting` mostra só para você:
 
 Se você gerencia mais de um time, escolha a competição com
 `/scouting competicao:<...>`.
+
+## Honeypot (contas invadidas)
+
+Cria um canal armadilha: se uma conta invadida mandar mensagem nele, o bot apaga
+a mensagem, pune o autor e registra a captura.
+
+```bash
+/honeypot configurar canal:#honeypot acao:timeout duracao:1440 logs:#logs
+```
+
+- Se `canal` for omitido, o bot usa (ou cria) o canal `#honeypot`.
+- `acao` pode ser `timeout` (padrão, 24h), `kick` (expulsar) ou `ban` (banir).
+- `duracao` é em minutos e vale só para `timeout` (máximo 28 dias).
+- `logs` é opcional; sem ele, o aviso vai para `MOD_LOG_CHANNEL_ID` ou por DM
+  para o dono do servidor.
+- São ignorados: bots, o dono do servidor e membros com **Administrador** ou
+  **Gerenciar Servidor**.
+- A pessoa punida recebe uma DM avisando para trocar a senha e ativar 2FA.
+
+Contagem e histórico:
+
+```bash
+/honeypot status     # canal, ação, membros pegos e últimas capturas
+/honeypot desativar  # desliga o canal armadilha (mantém a contagem)
+/honeypot resetar    # zera a contagem
+```
+
+O comando lê as mensagens do servidor usando o intent **GuildMessages**, que não
+é privilegiado. O conteúdo das mensagens não é lido nem salvo.
 
 ## Classificação automática
 

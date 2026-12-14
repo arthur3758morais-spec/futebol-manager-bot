@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { migrate } from './migrate.js';
+import { defaultHoneypot } from './honeypot-defaults.js';
 
 // Resolvido em tempo de execução para que testes possam usar DATA_DIR próprio.
 const dataDir = () => path.resolve(process.env.DATA_DIR ?? 'data');
@@ -16,6 +17,7 @@ const EMPTY = () => ({
   tickets: [],
   ticketCounter: 0,
   freeAgents: {},
+  honeypot: defaultHoneypot(),
 });
 
 let db = EMPTY();

@@ -1,6 +1,7 @@
 import { config } from './config.js';
+import { defaultHoneypot } from './honeypot-defaults.js';
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 function slugify(input) {
   return String(input)
@@ -72,6 +73,9 @@ export function migrate(db) {
 
   // v5 -> v6: agentes livres
   patch.freeAgents = db.freeAgents ?? {};
+
+  // v6 -> v7: honeypot
+  patch.honeypot = { ...defaultHoneypot(), ...(db.honeypot ?? {}) };
 
   return { db: { ...db, ...patch }, changed };
 }
