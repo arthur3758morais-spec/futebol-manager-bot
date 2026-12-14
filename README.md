@@ -49,6 +49,7 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 | `/scouting [competicao] [posicao]` | só manager | Mostra seu time, elenco e agentes livres |
 | `/honeypot configurar\|status\|desativar\|resetar` | admin | Canal armadilha para contas invadidas |
 | `/teams [competicao]` | todos | Lista competições ou os times de uma delas |
+| `/placar [competicao] [fixar:true]` | todos | Mostra quais times já foram ownados e quais estão livres |
 | `/resultado competicao casa gols_casa fora gols_fora` | admin | Abre o formulário do relatório e lança o jogo |
 | `/artilharia [competicao]` | todos | Gols e assistências dos relatórios lançados |
 | `/tabela [competicao] [fixar:true]` | todos | Mostra a classificação (ou cria painel automático) |
@@ -127,6 +128,27 @@ Contagem e histórico:
 
 O comando lê as mensagens do servidor usando o intent **GuildMessages**, que não
 é privilegiado. O conteúdo das mensagens não é lido nem salvo.
+
+## Placar de donos (ownados)
+
+Mostra todos os times de uma competição e quem já é dono (manager) de cada um:
+
+```bash
+/placar competicao:"Brasileirão Série A"
+```
+
+- `🟩 **Flamengo** — <@dono>` = time já ownado
+- `⬜ **Palmeiras** — livre` = time sem dono
+- O topo mostra `X/20 ownados`.
+
+Para deixar um painel fixo no canal, que se atualiza sozinho:
+
+```bash
+/placar competicao:"Brasileirão Série A" fixar:true
+```
+
+O painel é editado automaticamente quando um admin entrega um time
+(`/give-team`) ou remove (`/remove-team`), e também é revisado a cada 5 minutos.
 
 ## Classificação automática
 

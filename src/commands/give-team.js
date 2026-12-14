@@ -15,6 +15,7 @@ import {
 import { giveTeamRole, takeTeamRole } from '../roles.js';
 import { refreshPanels } from '../panels.js';
 import { refreshDashboards } from '../dashboard.js';
+import { refreshOwnershipPanels } from '../ownership.js';
 
 export const data = new SlashCommandBuilder()
   .setName('give-team')
@@ -112,6 +113,7 @@ export async function execute(interaction) {
 
   await refreshPanels(interaction.client, comp.key);
   await refreshDashboards(interaction.client, interaction.guildId).catch(() => {});
+  await refreshOwnershipPanels(interaction.client, comp.key).catch(() => {});
 
   const notes = [];
   if (oldManagerId && oldManagerId !== target.id) notes.push(`Antes era de <@${oldManagerId}>.`);

@@ -5,6 +5,7 @@ import { deleteTeam, findCompetitionTeam, getCompetition, getTeamInComp } from '
 import { takeTeamRole } from '../roles.js';
 import { refreshPanels } from '../panels.js';
 import { refreshDashboards } from '../dashboard.js';
+import { refreshOwnershipPanels } from '../ownership.js';
 
 export const data = new SlashCommandBuilder()
   .setName('remove-team')
@@ -72,6 +73,7 @@ export async function execute(interaction) {
   deleteTeam(team);
   await refreshPanels(interaction.client, comp.key);
   await refreshDashboards(interaction.client, interaction.guildId).catch(() => {});
+  await refreshOwnershipPanels(interaction.client, comp.key).catch(() => {});
 
   return interaction.editReply({
     content:

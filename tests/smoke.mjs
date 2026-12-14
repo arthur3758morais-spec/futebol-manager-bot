@@ -198,6 +198,27 @@ resetHoneypot();
 assert.equal(getHoneypot().total, 0);
 assert.deepEqual(getHoneypot().caught, []);
 
+/* ------------------------------ placar de donos --------------------------- */
+
+const { ownershipEmbed } = await import('../src/ownership.js');
+
+const ownedBrasileirao = brasileirao.teams.filter(
+  (catalogTeam) => getTeamInComp('brasileirao', catalogTeam.name)?.managerId,
+).length;
+const placar = ownershipEmbed(brasileirao).data;
+
+assert.ok(
+  placar.description.includes(`**${ownedBrasileirao}/20 ownados**`),
+  'placar mostra a contagem de ownados',
+);
+const flamengoOwner = getTeamInComp('brasileirao', 'Flamengo').managerId;
+assert.ok(
+  placar.description.includes(`Flamengo** — <@${flamengoOwner}>`),
+  'time ownado mostra o dono',
+);
+assert.ok(placar.description.includes('Corinthians** — livre'), 'time sem dono aparece como livre');
+assert.ok(placar.footer.text.includes('Atualiza automaticamente'));
+
 /* --------------------------------- remoção -------------------------------- */
 
 removePlayer(team, 'user-1');
@@ -254,7 +275,7 @@ const legacy = {
 
 const { db, changed } = migrate(legacy);
 assert.ok(changed, 'migração marca alteração');
-assert.equal(db.version, 7);
+assert.equal(db.version, 8);
 assert.ok(db.teams['brasileirao:flamengo'], 'time antigo vai para o Brasileirão');
 assert.equal(db.teams['brasileirao:flamengo'].compKey, 'brasileirao');
 assert.equal(db.players.p1.brasileirao, 'brasileirao:flamengo');
@@ -269,6 +290,7 @@ assert.equal(db.honeypot.channelId, null);
 assert.equal(db.honeypot.action, 'timeout');
 assert.equal(db.honeypot.total, 0);
 assert.deepEqual(db.honeypot.caught, []);
+assert.deepEqual(db.ownershipPanels, {});
 
 /* --------------------------- boas-vindas / cores -------------------------- */
 

@@ -1,7 +1,7 @@
 import { config } from './config.js';
 import { defaultHoneypot } from './honeypot-defaults.js';
 
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 
 function slugify(input) {
   return String(input)
@@ -76,6 +76,9 @@ export function migrate(db) {
 
   // v6 -> v7: honeypot
   patch.honeypot = { ...defaultHoneypot(), ...(db.honeypot ?? {}) };
+
+  // v7 -> v8: painéis de donos dos times
+  patch.ownershipPanels = db.ownershipPanels ?? {};
 
   return { db: { ...db, ...patch }, changed };
 }

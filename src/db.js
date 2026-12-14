@@ -18,6 +18,7 @@ const EMPTY = () => ({
   ticketCounter: 0,
   freeAgents: {},
   honeypot: defaultHoneypot(),
+  ownershipPanels: {},
 });
 
 let db = EMPTY();

@@ -15,6 +15,7 @@ import { handleTicketButton, handleTicketCloseModal, handleTicketSelect } from '
 import { sendWelcome } from './welcome.js';
 import { refreshDashboards } from './dashboard.js';
 import { handleHoneypotMessage } from './honeypot.js';
+import { refreshOwnershipPanels } from './ownership.js';
 
 installFileConsole();
 
@@ -156,6 +157,7 @@ setInterval(() => {
 
 setInterval(() => {
   refreshDashboards(client).catch(() => {});
+  refreshOwnershipPanels(client).catch(() => {});
 }, 5 * 60_000).unref();
 
 if (!config.token) {
