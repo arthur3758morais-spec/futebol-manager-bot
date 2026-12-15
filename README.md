@@ -359,9 +359,15 @@ Arquivos úteis:
 | `data/erros.log` | Erros de inicialização/queda |
 
 Limitação: o PC precisa estar **ligado e com o Windows logado**. Se reiniciar, o bot
-volta no próximo login. Para ficar online 24h **sem o PC ligado**, siga
-**[deploy/ORACLE-24H.md](deploy/ORACLE-24H.md)** (Oracle Cloud grátis) ou o
-**[DEPLOY.md](DEPLOY.md)** (Railway/VPS).
+volta no próximo login.
+
+> ☁️ **Atualmente o bot roda 24h no Bot-Hosting (grátis), sem o PC ligado.**
+> Veja **[deploy/BOT-HOSTING-24H.md](deploy/BOT-HOSTING-24H.md)** (renovação a cada
+> 4 dias, logs, backups e como atualizar). Rode **só uma instância**: com o bot no
+> host, não use `INICIAR-BOT.bat` no PC.
+
+Outras opções de host: **[deploy/ORACLE-24H.md](deploy/ORACLE-24H.md)** (Oracle
+Cloud grátis) ou **[DEPLOY.md](DEPLOY.md)** (Railway/VPS).
 
 ## Personalizando
 
@@ -400,6 +406,11 @@ a menos que tenha mudado algum comando.
   migrados automaticamente para o Brasileirão.
 
 ## Hospedagem
+
+O bot está no ar 24h no **Bot-Hosting (plano Free)**:
+**[deploy/BOT-HOSTING-24H.md](deploy/BOT-HOSTING-24H.md)** — inclui a renovação
+obrigatória a cada 4 dias, limites do plano, como ver logs e como atualizar o
+código por upload de zip.
 
 Guia completo em **[DEPLOY.md](DEPLOY.md)**: criar o app no Discord, Railway,
 Render, Oracle Cloud e checklist. Para o caminho **GitHub + host grátis** (sem
