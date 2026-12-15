@@ -15,7 +15,9 @@ e fica online mesmo com o computador desligado.
 
 > ⚠️ **Só uma instância por vez.** Dois bots com o mesmo token duplicam respostas,
 > botões e painéis. Por isso o bot local foi parado e o atalho de inicialização
-> automática foi movido para `deploy/Futebol Bot (atalho antigo).lnk`.
+> automática (`Futebol Bot.lnk`, na pasta Startup) foi removido. Se precisar
+> voltar ao PC, crie o atalho de novo (clique direito em `rodar-bot.bat` → Enviar
+> para → Área de trabalho) e **pare o bot no host antes**.
 
 ---
 
@@ -124,6 +126,5 @@ Se um dia voltar a rodar no PC, **pare o bot no host primeiro** e copie o
 1. Painel → **Parar**
 2. Baixar `data/db.json` do host e sobrescrever no PC
 3. Rodar `INICIAR-BOT.bat`
-4. (Opcional) devolver o atalho: mover
-   `deploy/Futebol Bot (atalho antigo).lnk` de volta para
+4. Para voltar a iniciar com o Windows: crie um atalho de `rodar-bot.bat` na pasta
    `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`
