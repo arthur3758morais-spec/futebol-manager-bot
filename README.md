@@ -409,8 +409,9 @@ a menos que tenha mudado algum comando.
 
 O bot está no ar 24h no **Bot-Hosting (plano Free)**:
 **[deploy/BOT-HOSTING-24H.md](deploy/BOT-HOSTING-24H.md)** — inclui a renovação
-obrigatória a cada 4 dias, limites do plano, como ver logs e como atualizar o
-código por upload de zip.
+obrigatória a cada 4 dias, limites do plano, como ver logs e como atualizar.
+O código está ligado ao GitHub com **pull automático**: `git push` + **Reiniciar**
+no painel já atualiza o bot (só arquivos versionados mudam; `data/` e `.env` ficam).
 
 Guia completo em **[DEPLOY.md](DEPLOY.md)**: criar o app no Discord, Railway,
 Render, Oracle Cloud e checklist. Para o caminho **GitHub + host grátis** (sem

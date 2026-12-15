@@ -8,6 +8,11 @@ bot 24h vai contra os termos.
 O caminho abaixo usa o GitHub como **fonte do código** e um host grátis que
 importa o repositório. Tudo sem cartão.
 
+> ℹ️ Este projeto já está assim: código em
+> <https://github.com/arthur3758morais-spec/futebol-manager-bot> (público) e bot
+> rodando no Bot-Hosting com pull automático. O passo a passo real está em
+> **[BOT-HOSTING-24H.md](BOT-HOSTING-24H.md)**; o guia abaixo é para montar do zero.
+
 ---
 
 ## 1. Subir para o GitHub (uma vez)

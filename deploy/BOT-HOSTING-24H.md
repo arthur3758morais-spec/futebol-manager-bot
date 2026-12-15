@@ -11,6 +11,8 @@ e fica online mesmo com o computador desligado.
 | Runtime | Node.js 24 |
 | Arquivo de entrada | `src/index.js` |
 | Comando | `npm install` + `node src/index.js` |
+| Código | <https://github.com/arthur3758morais-spec/futebol-manager-bot> (público) |
+| Atualização | pull automático do GitHub a cada reinício |
 | Bot | `PSAL - BOT#5624` |
 
 > ⚠️ **Só uma instância por vez.** Dois bots com o mesmo token duplicam respostas,
@@ -84,11 +86,39 @@ Opcionais (fallback por nome de canal já funciona): `MOD_LOG_CHANNEL_ID`,
 
 ## 5. Atualizar o código
 
-O host **não** está ligado ao GitHub (o repositório é privado e o login do GitHub
-não estava disponível no navegador), então a atualização é por upload:
+O host está ligado ao GitHub com **pull automático a cada reinício**:
 
-1. No PC: `rodar-bot.bat`/`PARAR-BOT.bat` para garantir que o bot local está parado
-2. Gerar o zip **sem** `node_modules`, `.git`, logs e lock:
+1. Edite no PC e envie:
+
+```powershell
+cd C:\Users\Usuario\futebol-manager-bot
+& "C:\Program Files\Git\cmd\git.exe" add -A
+& "C:\Program Files\Git\cmd\git.exe" commit -m "sua mudança"
+& "C:\Program Files\Git\cmd\git.exe" push
+```
+
+2. Painel → **Reiniciar**
+3. O host busca a branch `main` antes de subir (5–15 s) e inicia no commit novo
+
+> O pull **só sobrescreve arquivos versionados**. `.env`, `data/` (banco),
+> `node_modules` e uploads ficam intactos. Confira no console: `✅ Logado como
+> PSAL - BOT#5624`.
+
+O repositório está **público** porque o host só consegue puxar repositório
+privado com uma conta GitHub vinculada, e o login Google é bloqueado dentro do
+navegador do app. Não há segredo no código: `.env` e `data/` estão no
+`.gitignore` e nunca foram commitados.
+
+Se quiser voltar o repositório para **privado**:
+1. Linke o GitHub no host: <https://bot-hosting.net/dash/settings> → **Contas
+   conectadas** → **GitHub** → **Conectar** (faça pelo Chrome/Edge, onde o Google
+   deixa entrar)
+2. `gh repo edit arthur3758morais-spec/futebol-manager-bot --visibility private --accept-visibility-change-consequences`
+3. Confirme que o pull ainda funciona (**Configurações → GitHub → Fazer pull agora**)
+
+### Alternativa: upload de zip (sem GitHub)
+
+1. Gerar o zip **sem** `node_modules`, `.git`, logs e lock:
 
 ```powershell
 cd C:\Users\Usuario\futebol-manager-bot
@@ -97,17 +127,12 @@ tar.exe -a -c -f "$env:TEMP\fm-bot.zip" `
   --exclude=*.log --exclude=*.bak --exclude=bot.lock .
 ```
 
-3. Painel → **Arquivos** → **Enviar** → subir o zip (ele é extraído na raiz)
-4. **Reiniciar**
+2. Painel → **Arquivos** → **Enviar** → subir o zip (extraído na raiz)
+3. **Reiniciar**
 
-> Extrair o zip por cima **mantém** o `data/db.json` atual? Não conte com isso:
-> o zip inclui `data/db.json` do PC, que pode estar velho. Antes de subir, baixe
-> o `data/db.json` atual do host (aba **Arquivos** → download) e restaure depois,
-> ou envie o zip **sem** a pasta `data/` quando quiser só atualizar código.
-
-Alternativa recomendada para o futuro: conectar o GitHub no painel
-(**Configurações → GitHub**) e usar "pull automático a cada reinício". Aí o
-código atualiza sozinho; só `data/` e `.env` precisam ficar no host.
+> Nesse caminho o zip inclui `data/db.json` do PC, que pode estar velho. Baixe o
+> `data/db.json` atual do host antes (aba **Arquivos**) e restaure depois, ou
+> envie o zip **sem** a pasta `data/`.
 
 ## 6. Onde ficam os dados
 
