@@ -40,18 +40,10 @@ load();
 /* ------------------------------ configuração ----------------------------- */
 
 const comps = competitions();
-assert.equal(comps.length, 7, '7 competições');
+assert.equal(comps.length, 1, 'só a AFCOPA');
 
-const brasileirao = getCompetition('brasileirao');
-const copaDoBrasil = getCompetition('copa-do-brasil');
-const euro = getCompetition('euro');
-const copa = getCompetition('copa-do-mundo');
 const afcopa = getCompetition('afcopa');
 
-assert.equal(brasileirao.teams.length, 20, 'Brasileirão com 20 clubes');
-assert.equal(copaDoBrasil.teams.length, 20, 'Copa do Brasil herda os clubes');
-assert.ok(euro.teams.some((t) => t.name === 'Portugal'), 'Euro tem seleções');
-assert.ok(copa.teams.some((t) => t.name === 'Brasil'), 'Copa tem seleções');
 assert.equal(afcopa.teams.length, 8, 'AFCOPA com 8 seleções');
 assert.ok(afcopa.teams.some((t) => t.name === 'Marrocos'), 'AFCOPA tem seleções africanas');
 assert.ok(afcopa.teams.some((t) => t.name === 'Brasil'), 'AFCOPA tem seleções das Américas');
@@ -59,64 +51,63 @@ for (const nome of ['Brasil', 'Canadá', 'Uruguai']) {
   assert.ok(afcopa.teams.some((t) => t.name === nome), `AFCOPA mantém ${nome}`);
 }
 
-assert.equal(getCompetition('Copa do Mundo'), copa, 'aceita nome');
-assert.equal(getCompetition('copa-do-mundo'), copa, 'aceita key');
+assert.equal(getCompetition('AFCOPA'), afcopa, 'aceita nome');
+assert.equal(getCompetition('afcopa'), afcopa, 'aceita key');
+assert.equal(getCompetition('brasileirao'), undefined, 'outras competições saíram');
 assert.equal(getCompetition('inexistente'), undefined);
 
 /* --------------------------------- times --------------------------------- */
 
-const flamengo = brasileirao.teams.find((t) => t.name === 'Flamengo');
-const team = createTeam(brasileirao, flamengo, 'manager-1');
+const brasil = afcopa.teams.find((t) => t.name === 'Brasil');
+const team = createTeam(afcopa, brasil, 'manager-1');
 
-assert.equal(team.key, 'brasileirao:flamengo');
-assert.equal(team.compKey, 'brasileirao');
-assert.equal(getTeamInComp('brasileirao', 'flamengo').key, team.key);
+assert.equal(team.key, 'afcopa:brasil');
+assert.equal(team.compKey, 'afcopa');
+assert.equal(getTeamInComp('afcopa', 'brasil').key, team.key);
 assert.deepEqual(getManagerTeams('manager-1').map((t) => t.key), [team.key]);
 
 addPlayer(team, 'user-1');
-assert.equal(getPlayerTeam('user-1', 'brasileirao').key, team.key);
-assert.equal(getPlayerTeam('user-1', 'copa-do-brasil'), undefined, 'competições são independentes');
+assert.equal(getPlayerTeam('user-1', 'afcopa').key, team.key);
+assert.equal(getPlayerTeam('user-1', 'brasileirao'), undefined, 'competição inexistente');
 
-// a mesma pessoa pode jogar em outra competição
-const flamengo2 = copaDoBrasil.teams.find((t) => t.name === 'Flamengo');
-const team2 = createTeam(copaDoBrasil, flamengo2, 'manager-2');
-addPlayer(team2, 'user-1');
+// outra seleção da mesma competição é independente
+const canada = afcopa.teams.find((t) => t.name === 'Canadá');
+const team2 = createTeam(afcopa, canada, 'manager-2');
+addPlayer(team2, 'user-2');
 
-assert.equal(getPlayerTeams('user-1').length, 2);
-assert.deepEqual(
-  getPlayerTeams('user-1').map((t) => t.compKey).sort(),
-  ['brasileirao', 'copa-do-brasil'],
-);
+assert.equal(getPlayerTeams('user-1').length, 1);
+assert.equal(getPlayerTeams('user-2')[0].key, team2.key);
+assert.equal(getPlayerTeams('user-2')[0].compKey, 'afcopa');
 
 /* -------------------------------- convites -------------------------------- */
 
 const invite = createInvite({
   teamKey: team.key,
-  compKey: 'brasileirao',
+  compKey: 'afcopa',
   managerId: 'manager-1',
-  targetId: 'user-2',
+  targetId: 'user-3',
   guildId: 'g1',
   channelId: 'c1',
 });
 
-assert.equal(getInvite(invite.id).compKey, 'brasileirao');
+assert.equal(getInvite(invite.id).compKey, 'afcopa');
 deleteInvite(invite.id);
 assert.equal(getInvite(invite.id), undefined);
 
 const expiring = createInvite({
   teamKey: team.key,
-  compKey: 'brasileirao',
+  compKey: 'afcopa',
   managerId: 'manager-1',
-  targetId: 'user-3',
+  targetId: 'user-4',
 });
 getInvite(expiring.id).expiresAt = Date.now() - 1;
 assert.equal(sweepInvites(), 1);
 
 /* ------------------------------ referências ------------------------------- */
 
-assert.equal(resolveTeamRef(teamKeyOf('brasileirao', 'Flamengo')).team.key, team.key);
-assert.equal(resolveTeamRef(teamKeyOf('euro', 'Portugal')).catalogTeam.name, 'Portugal');
-assert.equal(resolveTeamRef(teamKeyOf('euro', 'Portugal')).team, undefined, 'seleção livre');
+assert.equal(resolveTeamRef(teamKeyOf('afcopa', 'Brasil')).team.key, team.key);
+assert.equal(resolveTeamRef(teamKeyOf('afcopa', 'Marrocos')).catalogTeam.name, 'Marrocos');
+assert.equal(resolveTeamRef(teamKeyOf('afcopa', 'Marrocos')).team, undefined, 'seleção livre');
 assert.equal(resolveTeamRef('nada'), undefined);
 
 /* ------------------------------ agentes livres --------------------------- */
@@ -205,48 +196,53 @@ assert.deepEqual(getHoneypot().caught, []);
 
 const { ownershipEmbed } = await import('../src/ownership.js');
 
-const ownedBrasileirao = brasileirao.teams.filter(
-  (catalogTeam) => getTeamInComp('brasileirao', catalogTeam.name)?.managerId,
+const ownedAfcopa = afcopa.teams.filter(
+  (catalogTeam) => getTeamInComp('afcopa', catalogTeam.name)?.managerId,
 ).length;
-const placar = ownershipEmbed(brasileirao).data;
+const placar = ownershipEmbed(afcopa).data;
 
+assert.equal(ownedAfcopa, 2, 'Brasil e Canadá ownados');
 assert.ok(
-  placar.description.includes(`**${ownedBrasileirao}/20 ownados**`),
+  placar.description.includes(`**${ownedAfcopa}/8 ownados**`),
   'placar mostra a contagem de ownados',
 );
-const flamengoOwner = getTeamInComp('brasileirao', 'Flamengo').managerId;
+const brasilOwner = getTeamInComp('afcopa', 'Brasil').managerId;
 assert.ok(
-  placar.description.includes(`Flamengo** — <@${flamengoOwner}>`),
+  placar.description.includes(`Brasil** — <@${brasilOwner}>`),
   'time ownado mostra o dono',
 );
-assert.ok(placar.description.includes('Corinthians** — livre'), 'time sem dono aparece como livre');
+assert.ok(placar.description.includes('Marrocos** — livre'), 'time sem dono aparece como livre');
 assert.ok(placar.footer.text.includes('Atualiza automaticamente'));
 
 /* --------------------------------- remoção -------------------------------- */
 
 removePlayer(team, 'user-1');
-assert.equal(getPlayerTeam('user-1', 'brasileirao'), undefined);
-assert.equal(getPlayerTeam('user-1', 'copa-do-brasil').key, team2.key, 'outra competição intacta');
+assert.equal(getPlayerTeam('user-1', 'afcopa'), undefined);
+assert.equal(getPlayerTeam('user-2', 'afcopa').key, team2.key, 'outro time intacto');
 
 addPlayer(team, 'user-4');
 deleteTeam(team);
-assert.equal(getTeamInComp('brasileirao', 'Flamengo'), undefined);
-assert.equal(getPlayerTeam('user-4', 'brasileirao'), undefined);
+assert.equal(getTeamInComp('afcopa', 'Brasil'), undefined);
+assert.equal(getPlayerTeam('user-4', 'afcopa'), undefined);
+
+deleteTeam(team2);
+assert.equal(getTeamInComp('afcopa', 'Canadá'), undefined);
 
 /* ------------------------------ classificação ----------------------------- */
 
-const palmeiras = brasileirao.teams.find((t) => t.name === 'Palmeiras');
-const santos = brasileirao.teams.find((t) => t.name === 'Santos');
+const argentina = afcopa.teams.find((t) => t.name === 'Argentina');
+const uruguai = afcopa.teams.find((t) => t.name === 'Uruguai');
+const nigeria = afcopa.teams.find((t) => t.name === 'Nigéria');
 
-const t1 = createTeam(brasileirao, flamengo, 'mgr-a');
-const t2 = createTeam(brasileirao, palmeiras, 'mgr-b');
-const t3 = createTeam(brasileirao, santos, 'mgr-c');
+const t1 = createTeam(afcopa, argentina, 'mgr-a');
+const t2 = createTeam(afcopa, uruguai, 'mgr-b');
+const t3 = createTeam(afcopa, nigeria, 'mgr-c');
 
-addResult({ compKey: 'brasileirao', homeKey: t1.key, awayKey: t2.key, homeGoals: 2, awayGoals: 1, createdBy: 'adm' });
-addResult({ compKey: 'brasileirao', homeKey: t2.key, awayKey: t3.key, homeGoals: 0, awayGoals: 0, createdBy: 'adm' });
+addResult({ compKey: 'afcopa', homeKey: t1.key, awayKey: t2.key, homeGoals: 2, awayGoals: 1, createdBy: 'adm' });
+addResult({ compKey: 'afcopa', homeKey: t2.key, awayKey: t3.key, homeGoals: 0, awayGoals: 0, createdBy: 'adm' });
 
-const table = computeStandings(brasileirao);
-assert.equal(table.length, 3, 'tabela só com os times do Brasileirão');
+const table = computeStandings(afcopa);
+assert.equal(table.length, 3, 'tabela só com os times criados');
 assert.equal(table[0].key, t1.key);
 assert.equal(table[0].points, 3);
 assert.equal(table[0].played, 1);
@@ -256,13 +252,13 @@ assert.equal(table[1].key, t3.key, 'empate sobe pelo saldo');
 assert.equal(table[1].points, 1);
 assert.equal(table[2].key, t2.key);
 
-assert.equal(teamStats('brasileirao', t1.key).position, 1);
-assert.equal(teamStats('brasileirao', t2.key).row.points, 1);
-assert.ok(standingsBlock(brasileirao).includes('FLA'), 'tabela mostra a sigla');
+assert.equal(teamStats('afcopa', t1.key).position, 1);
+assert.equal(teamStats('afcopa', t2.key).row.points, 1);
+assert.ok(standingsBlock(afcopa).includes('ARG'), 'tabela mostra a sigla');
 
-const removedResult = removeLastResult('brasileirao');
+const removedResult = removeLastResult('afcopa');
 assert.equal(removedResult.homeKey, t2.key);
-assert.equal(teamStats('brasileirao', t2.key).row.played, 1, 'só restou o jogo contra o Flamengo');
+assert.equal(teamStats('afcopa', t2.key).row.played, 1, 'só restou o jogo contra a Argentina');
 
 /* -------------------------------- migração -------------------------------- */
 
@@ -279,11 +275,11 @@ const legacy = {
 const { db, changed } = migrate(legacy);
 assert.ok(changed, 'migração marca alteração');
 assert.equal(db.version, 8);
-assert.ok(db.teams['brasileirao:flamengo'], 'time antigo vai para o Brasileirão');
-assert.equal(db.teams['brasileirao:flamengo'].compKey, 'brasileirao');
-assert.equal(db.players.p1.brasileirao, 'brasileirao:flamengo');
-assert.equal(db.invites.abc.compKey, 'brasileirao');
-assert.equal(db.invites.abc.teamKey, 'brasileirao:flamengo');
+assert.ok(db.teams['afcopa:flamengo'], 'time antigo vai para a competição padrão');
+assert.equal(db.teams['afcopa:flamengo'].compKey, 'afcopa');
+assert.equal(db.players.p1.afcopa, 'afcopa:flamengo');
+assert.equal(db.invites.abc.compKey, 'afcopa');
+assert.equal(db.invites.abc.teamKey, 'afcopa:flamengo');
 assert.equal(db.welcome, null);
 assert.deepEqual(db.dashboards, []);
 assert.deepEqual(db.tickets, []);
@@ -348,8 +344,8 @@ MENTIONS
 🥈 davidisown
 🥉 julimine1`;
 
-const home = { key: 'brasileirao:flamengo', name: 'Flamengo', short: 'FLA' };
-const away = { key: 'brasileirao:palmeiras', name: 'Palmeiras', short: 'PAL' };
+const home = { key: 'afcopa:brasil', name: 'Brasil', short: 'BRA' };
+const away = { key: 'afcopa:argentina', name: 'Argentina', short: 'ARG' };
 
 const parsed = parseReport({ text: reportText, emojiIndex, homeTeam: home, awayTeam: away });
 assert.equal(parsed.sections, 2);
@@ -410,7 +406,7 @@ assert.ok(full.includes('lutz910'));
 const { scorerBlock, topScorers } = await import('../src/scorers.js');
 
 addResult({
-  compKey: 'brasileirao',
+  compKey: 'afcopa',
   homeKey: t1.key,
   awayKey: t2.key,
   homeGoals: 2,
@@ -419,11 +415,11 @@ addResult({
   report: { phase: 'Teste', players: parsed.players, referees: parsed.referees, text: '' },
 });
 
-const scorers = topScorers('brasileirao');
+const scorers = topScorers('afcopa');
 assert.equal(scorers[0].name, 'ryanltn51', 'artilheiro pelos gols do relatório');
 assert.equal(scorers[0].goals, 4);
 assert.equal(scorers[0].assists, 3);
-assert.ok(scorerBlock('brasileirao').includes('ryanltn51'));
+assert.ok(scorerBlock('afcopa').includes('ryanltn51'));
 
 /* --------------------------------- tickets -------------------------------- */
 

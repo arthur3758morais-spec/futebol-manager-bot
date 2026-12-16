@@ -4,26 +4,24 @@ Bot de Discord com **competições/temporadas**: cada campeonato tem seus própr
 times e managers. Um admin entrega um time a alguém, e essa pessoa (manager) usa
 `/contract` para montar o elenco.
 
-A mesma pessoa pode comandar o **Flamengo no Brasileirão** e a **Seleção na Copa do
-Mundo** ao mesmo tempo — cada competição é independente.
+A mesma pessoa pode comandar times diferentes na mesma competição — cada time é
+independente. (O bot suporta várias competições em `config/competitions.json`,
+mas hoje só a **AFCOPA** está ativa.)
 
 ## Competições já configuradas
 
 | Competição | Tipo | Times |
 |---|---|---|
-| 🇧🇷 Brasileirão Série A | clubes | 20 |
-| 🏆 Copa do Brasil | clubes | 20 (herda do Brasileirão) |
-| 🏆 Libertadores | clubes | 16 |
-| 🇪🇺 Champions League | clubes | 16 |
-| 🇪🇺 Eurocopa | seleções | 16 |
-| 🌍 Copa do Mundo | seleções | 20 |
 | 🌐 AFCOPA | seleções | 8 (África + Américas) |
 
-Dá para adicionar quantas quiser em `config/competitions.json`.
+As competições antigas (Brasileirão, Copa do Brasil, Libertadores, Champions,
+Eurocopa e Copa do Mundo) foram removidas do `config/competitions.json`.
+Para reativar alguma, basta adicionar o bloco dela de volta no arquivo (veja o
+histórico do Git antes do commit `afcopa 8 seleções`).
 
 ## Como funciona
 
-1. Um **admin** usa `/give-team usuario:@fulano competicao:Copa do Mundo time:Brasil`.
+1. Um **admin** usa `/give-team usuario:@fulano competicao:AFCOPA time:Brasil`.
 2. O fulano vira o **manager** e recebe o cargo `⚽ Brasil · COPA`.
 3. O manager usa `/contract usuario:@jogador` (a competição é automática se ele só
    gerencia um time; com vários, ele escolhe no `competicao:`).
@@ -135,17 +133,17 @@ O comando lê as mensagens do servidor usando o intent **GuildMessages**, que n�
 Mostra todos os times de uma competição e quem já é dono (manager) de cada um:
 
 ```bash
-/placar competicao:"Brasileirão Série A"
+/placar competicao:AFCOPA
 ```
 
-- `🟩 **Flamengo** — <@dono>` = time já ownado
-- `⬜ **Palmeiras** — livre` = time sem dono
-- O topo mostra `X/20 ownados`.
+- `🟩 **Brasil** — <@dono>` = time já ownado
+- `⬜ **Marrocos** — livre` = time sem dono
+- O topo mostra `X/8 ownados`.
 
 Para deixar um painel fixo no canal, que se atualiza sozinho:
 
 ```bash
-/placar competicao:"Brasileirão Série A" fixar:true
+/placar competicao:AFCOPA fixar:true
 ```
 
 O painel é editado automaticamente quando um admin entrega um time
@@ -156,7 +154,7 @@ O painel é editado automaticamente quando um admin entrega um time
 A tabela é calculada na hora a partir dos resultados lançados:
 
 ```bash
-/resultado competicao:Brasileirão Série A casa:Flamengo gols_casa:2 fora:Palmeiras gols_fora:1
+/resultado competicao:AFCOPA casa:Brasil gols_casa:2 fora:Argentina gols_fora:1
 ```
 
 - Vitória = 3 pts, empate = 1 pt.
@@ -390,8 +388,8 @@ Tudo em `config/competitions.json`. Cada competição tem `key`, `name`, `short`
 }
 ```
 
-Para reaproveitar os times de outra competição, use `"teamsFrom": "brasileirao"`
-no lugar de `teams` (é o que a Copa do Brasil faz).
+Para reaproveitar os times de outra competição, use `"teamsFrom": "afcopa"`
+no lugar de `teams` (as duas precisam existir no arquivo).
 
 Depois de mudar, reinicie o bot (`npm start`); não precisa rodar o deploy de novo
 a menos que tenha mudado algum comando.
@@ -403,7 +401,7 @@ a menos que tenha mudado algum comando.
   (padrão: `contracts`). Se o canal não existir, o bot cria na primeira proposta.
 - **Cargos automáticos**: `AUTO_TEAM_ROLES=true` cria `⚽ Time · SIGLA` por time.
 - **Dados**: `data/db.json` (times, elencos e convites). Dados antigos são
-  migrados automaticamente para o Brasileirão.
+  migrados automaticamente para a primeira competição do `config/competitions.json`.
 
 ## Hospedagem
 
