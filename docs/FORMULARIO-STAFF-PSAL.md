@@ -16,7 +16,7 @@ Candidatura à Staff — PSAL
 ## Descrição do formulário
 
 ```
-Formulário de recrutamento da equipe de staff da PSAL (Professional South America League). Responda com sinceridade e atenção: candidaturas incompletas ou com brincadeiras serão desconsideradas. A análise é feita pela administração e o contato é feito pelo Discord informado. Ao enviar, você autoriza o uso das respostas apenas para avaliação da candidatura.
+Formulário de recrutamento da equipe de staff da PSAL (Professional South America League), liga de MPS no Roblox. Responda com sinceridade e atenção: candidaturas incompletas ou com brincadeiras serão desconsideradas. A análise é feita pela administração e o contato é feito pelo Discord informado. Ao enviar, você autoriza o uso das respostas apenas para avaliação da candidatura.
 ```
 
 ## Configurações recomendadas (engrenagem → Configurações)
@@ -43,10 +43,10 @@ Candidatura enviada. Obrigado pelo interesse em fazer parte da staff da PSAL. Va
 - Obrigatória: sim
 - Descrição: `Como você aparece no Discord (ex.: nome#0000 ou @nome).`
 
-### 3. ID do Discord
+### 3. Nick no Roblox
 - Tipo: Resposta curta
-- Obrigatória: não
-- Descrição: `Botão direito no seu perfil no Discord → Copiar ID do usuário. Se não souber, deixe em branco.`
+- Obrigatória: sim
+- Descrição: `Seu nick exatamente como aparece no Roblox (ex.: NomeDeUsuario). A PSAL é uma liga de MPS (Roblox), então esse nick é obrigatório.`
 
 ### 4. Faixa de idade
 - Tipo: Múltipla escolha
@@ -126,12 +126,12 @@ Candidatura enviada. Obrigado pelo interesse em fazer parte da staff da PSAL. Va
 - Obrigatória: sim
 - Descrição: `Onde, por quanto tempo e o que você fazia. Se nunca foi staff, escreva "Não tenho experiência".`
 
-### 12. Qual sua experiência com futebol virtual ou com ligas de futebol?
+### 12. Qual sua experiência com o MPS (Roblox) e com ligas de futebol?
 - Tipo: Parágrafo
 - Obrigatória: sim
-- Descrição: `eFootball, EA FC, ligas, organização de campeonatos. Conte o que já jogou, organizou ou acompanhou.`
+- Descrição: `A PSAL é uma liga de MPS (Roblox). Conte há quanto tempo você joga MPS, como costuma jogar (posição, estilo) e se já participou ou organizou ligas e campeonatos.`
 
-### 13. Familiaridade com ferramentas de trabalho (Discord, Planilhas, Formulários, Canva etc.)
+### 13. Familiaridade com ferramentas de trabalho (Discord, Planilhas, Formulários)
 - Tipo: Múltipla escolha
 - Obrigatória: sim
 - Opções:
