@@ -10,6 +10,7 @@ import { sweepInvites } from './teams.js';
 import { sweepPending } from './pending-results.js';
 import { commands as commandList } from './commands/index.js';
 import { handleContractButton } from './interactions/contract-buttons.js';
+import { handleCloseAllComponent } from './commands/close-all.js';
 import { handleResultModal } from './interactions/result-modal.js';
 import { handleTicketButton, handleTicketCloseModal, handleTicketSelect } from './tickets.js';
 import { sendWelcome } from './welcome.js';
@@ -96,6 +97,14 @@ function createClient(intents) {
         const command = commands.get(interaction.commandName);
         if (!command) return;
         await command.execute(interaction);
+        return;
+      }
+
+      if (
+        (interaction.isButton() || interaction.isChannelSelectMenu()) &&
+        interaction.customId.startsWith('close-all:')
+      ) {
+        await handleCloseAllComponent(interaction);
         return;
       }
 

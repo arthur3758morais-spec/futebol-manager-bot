@@ -298,6 +298,7 @@ Dentro do ticket, `/ticket adicionar usuario:@x` libera o acesso para outra pess
 | `/timeout usuario:<@x> duracao:<...> [motivo]` | Moderar membros | Silencia de 1 min a 7 dias |
 | `/clear quantidade:<1-100>` | Gerenciar mensagens | Apaga mensagens do canal |
 | `/close [motivo] [apagar:true]` | Gerenciar canais | Impede que as pessoas falem no canal (ou apaga em 5s) |
+| `/close-all [categoria] [motivo]` | Gerenciar canais | Abre um painel para escolher vários canais (ou todos os de uma categoria) e fechá-los de uma vez |
 | `/unlock [motivo]` | Gerenciar canais | Libera o canal para todos falarem de novo |
 
 Os comandos já aparecem no Discord só para quem tem a permissão. Além disso o bot

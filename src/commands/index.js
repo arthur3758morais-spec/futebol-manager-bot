@@ -21,6 +21,7 @@ import * as unban from './unban.js';
 import * as timeout from './timeout.js';
 import * as clear from './clear.js';
 import * as close from './close.js';
+import * as closeAll from './close-all.js';
 import * as unlock from './unlock.js';
 import * as ticket from './ticket.js';
 import * as boasVindas from './boas-vindas.js';
@@ -51,6 +52,7 @@ export const commands = [
   timeout,
   clear,
   close,
+  closeAll,
   unlock,
   ticket,
   boasVindas,
