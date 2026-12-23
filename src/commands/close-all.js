@@ -41,8 +41,8 @@ function buildPanel(session, token) {
   const channels = session.channelIds;
   const list = channels.length ? channelList(channels) : '_Nenhum canal selecionado ainda._';
   let description =
-    'Escolha abaixo os canais de texto que deseja **silenciar** (bloquear o envio de mensagens para `@everyone`).\n' +
-    'Você pode selecionar até 25 canais por vez.\n\n' +
+    'Escolha os canais de texto que deseja **silenciar** (bloquear o envio de mensagens para `@everyone`), **um por vez**, no menu abaixo.\n' +
+    'Cada escolha adiciona o canal à lista; escolher o mesmo canal de novo remove.\n\n' +
     (session.categoryName ? `**Categoria:** ${session.categoryName}\n` : '') +
     `**Canais selecionados (${channels.length}):**\n${list}\n\n` +
     `**Motivo:** ${session.reason}`;
@@ -57,23 +57,22 @@ function buildPanel(session, token) {
   });
 
   const components = [];
+  const menu = new ChannelSelectMenuBuilder()
+    .setCustomId(`close-all:select:${token}`)
+    .setPlaceholder('Selecione um canal (um por vez)')
+    .setMinValues(1)
+    .setMaxValues(1)
+    .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement);
 
-  // O seletor aceita no máximo 25 valores padrão; em categorias maiores usamos só os botões.
-  if (channels.length <= 25) {
-    const menu = new ChannelSelectMenuBuilder()
-      .setCustomId(`close-all:select:${token}`)
-      .setPlaceholder('Selecione os canais para fechar')
-      .setMinValues(1)
-      .setMaxValues(25)
-      .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement);
-
-    if (channels.length) menu.setDefaultChannels(channels);
-
-    components.push(new ActionRowBuilder().addComponents(menu));
-  }
+  components.push(new ActionRowBuilder().addComponents(menu));
 
   components.push(
     new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`close-all:clear:${token}`)
+        .setLabel('Limpar seleção')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(channels.length === 0),
       new ButtonBuilder()
         .setCustomId(`close-all:cancel:${token}`)
         .setLabel('Cancelar')
@@ -200,17 +199,26 @@ export async function handleCloseAllComponent(interaction) {
     });
   }
 
-  if (action === 'select') {
-    const selected = [...new Set(interaction.values)]
-      .filter((id) => {
-        const channel = guild.channels.cache.get(id);
-        return channel && channel.guildId === guild.id && isTextChannel(channel);
-      })
-      .slice(0, MAX_CHANNELS);
-
-    session.channelIds = selected;
+  if (action === 'clear') {
+    session.channelIds = [];
+    session.categoryName = null;
     session.expiresAt = Date.now() + SESSION_TTL_MS;
+    return interaction.update(buildPanel(session, token));
+  }
 
+  if (action === 'select') {
+    const id = interaction.values[0];
+    const channel = id ? guild.channels.cache.get(id) : null;
+
+    if (channel && channel.guildId === guild.id && isTextChannel(channel)) {
+      if (session.channelIds.includes(id)) {
+        session.channelIds = session.channelIds.filter((channelId) => channelId !== id);
+      } else if (session.channelIds.length < MAX_CHANNELS) {
+        session.channelIds = [...session.channelIds, id];
+      }
+    }
+
+    session.expiresAt = Date.now() + SESSION_TTL_MS;
     return interaction.update(buildPanel(session, token));
   }
 
