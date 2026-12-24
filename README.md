@@ -300,6 +300,7 @@ Dentro do ticket, `/ticket adicionar usuario:@x` libera o acesso para outra pess
 | `/close [motivo] [apagar:true]` | Gerenciar canais | Impede que as pessoas falem no canal (ou apaga em 5s) |
 | `/close-all [categoria] [motivo]` | Gerenciar canais | Abre um painel para escolher vários canais (ou todos os de uma categoria) e fechá-los de uma vez |
 | `/unlock [motivo]` | Gerenciar canais | Libera o canal para todos falarem de novo |
+| `/reset-afcopa` | Gerenciar Servidor / `ADMIN_IDS` | Reinicia a AFCOPA: remove todos os times, managers, jogadores, resultados e convites (com confirmação) |
 
 Os comandos já aparecem no Discord só para quem tem a permissão. Além disso o bot
 checa **hierarquia de cargos**: ninguém pune alguém com cargo igual/superior, e o

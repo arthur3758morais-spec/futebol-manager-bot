@@ -445,4 +445,18 @@ assert.ok(transcript.includes('&lt;b&gt;oi&lt;/b&gt; &amp; tchau'), 'transcript 
 assert.ok(transcript.includes('Ticket #1'));
 assert.ok(transcript.includes('fulano#0001'));
 
+/* ------------------------------ reset AFCOPA ------------------------------ */
+
+const { resetCompetition } = await import('../src/reset.js');
+const { getDb } = await import('../src/db.js');
+
+const reset = resetCompetition('afcopa');
+assert.ok(reset.teams.length >= 3, 'reset remove todos os times da AFCOPA');
+assert.ok(reset.resultsRemoved > 0, 'reset remove os resultados da AFCOPA');
+assert.equal(getTeamInComp('afcopa', 'Brasil'), undefined, 'Brasil fica livre');
+assert.equal(getTeamInComp('afcopa', 'Argentina'), undefined, 'Argentina fica livre');
+assert.equal(getPlayerTeams('user-2').length, 0, 'jogadores ficam desvinculados');
+assert.equal(getDb().results.afcopa.length, 0, 'tabela da AFCOPA fica zerada');
+assert.equal(resetCompetition('inexistente'), null, 'competição inválida retorna null');
+
 console.log('✅ smoke test ok');

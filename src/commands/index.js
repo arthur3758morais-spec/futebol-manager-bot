@@ -27,6 +27,7 @@ import * as ticket from './ticket.js';
 import * as boasVindas from './boas-vindas.js';
 import * as embed from './embed.js';
 import * as dashboard from './dashboard.js';
+import * as resetAfcopa from './reset-afcopa.js';
 
 export const commands = [
   giveTeam,
@@ -58,4 +59,5 @@ export const commands = [
   boasVindas,
   embed,
   dashboard,
+  resetAfcopa,
 ];
