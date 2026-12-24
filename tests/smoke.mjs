@@ -460,16 +460,11 @@ assert.equal(getPlayerTeams('user-2').length, 0, 'jogadores ficam desvinculados'
 assert.equal(getDb().results.afcopa.length, 0, 'tabela da AFCOPA fica zerada');
 assert.equal(resetCompetition('inexistente'), null, 'competição inválida retorna null');
 
-/* ------------------------- fechar-tudo (cargo e canais) ------------------------- */
+/* ------------------------- fechar-tudo (canais) ------------------------- */
 
-const { getCloseAllRoleId, setCloseAllRoleId, canUseCloseEverything } = await import(
-  '../src/permissions.js'
-);
+const { canUseCloseEverything } = await import('../src/permissions.js');
 
-setCloseAllRoleId('role-lock');
-assert.equal(getCloseAllRoleId(), 'role-lock');
-
-const fakeInteraction = ({ roles = [], manageChannels = false, manageGuild = false }) => ({
+const fakeInteraction = ({ manageChannels = false, manageGuild = false }) => ({
   inGuild: () => true,
   user: { id: 'some-user' },
   memberPermissions: {
@@ -480,20 +475,10 @@ const fakeInteraction = ({ roles = [], manageChannels = false, manageGuild = fal
           ? manageGuild
           : false,
   },
-  member: { roles: { cache: { has: (id) => roles.includes(id) } } },
 });
 
-assert.equal(canUseCloseEverything(fakeInteraction({ roles: ['role-lock'] })), true);
-assert.equal(
-  canUseCloseEverything(fakeInteraction({ manageChannels: true })),
-  false,
-  'com cargo configurado, Gerenciar Canais não basta',
-);
-assert.equal(canUseCloseEverything(fakeInteraction({ manageGuild: true })), true, 'admin sempre pode');
-
-setCloseAllRoleId('');
-assert.equal(getCloseAllRoleId(), '');
 assert.equal(canUseCloseEverything(fakeInteraction({ manageChannels: true })), true);
+assert.equal(canUseCloseEverything(fakeInteraction({ manageGuild: true })), true, 'admin sempre pode');
 assert.equal(canUseCloseEverything(fakeInteraction({})), false);
 
 const { allClosableChannelIds } = await import('../src/channel-close.js');
@@ -507,5 +492,24 @@ const fakeGuild = {
   },
 };
 assert.deepEqual(allClosableChannelIds(fakeGuild), ['c3', 'c1'], 'pega só canais de texto, em ordem');
+
+/* ------------------------- ver-canais (cargo só vê) ------------------------- */
+
+const { allViewableChannelIds, VIEW_ROLE_OPTIONS } = await import('../src/channel-view.js');
+
+assert.deepEqual(allViewableChannelIds(fakeGuild), ['c3', 'c1'], 'ver-canais lista canais de texto em ordem');
+assert.equal(allViewableChannelIds(fakeGuild).includes('c2'), false, 'não inclui canal de voz');
+
+assert.equal(VIEW_ROLE_OPTIONS.ViewChannel, true, 'cargo vê o canal');
+assert.equal(VIEW_ROLE_OPTIONS.ReadMessageHistory, true, 'cargo lê o histórico');
+assert.equal(VIEW_ROLE_OPTIONS.SendMessages, false, 'cargo não envia mensagens');
+assert.equal(VIEW_ROLE_OPTIONS.ManageChannels, false, 'cargo não gerencia o canal');
+assert.equal(VIEW_ROLE_OPTIONS.ManageRoles, false, 'cargo não altera permissões');
+assert.equal(VIEW_ROLE_OPTIONS.ManageMessages, false, 'cargo não apaga mensagens');
+assert.equal(VIEW_ROLE_OPTIONS.ManageWebhooks, false, 'cargo não gerencia webhooks');
+assert.ok(
+  Object.values(VIEW_ROLE_OPTIONS).every((value) => typeof value === 'boolean'),
+  'opções de overwrite válidas',
+);
 
 console.log('✅ smoke test ok');

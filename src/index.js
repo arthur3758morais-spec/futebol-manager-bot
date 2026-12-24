@@ -11,6 +11,7 @@ import { sweepPending } from './pending-results.js';
 import { commands as commandList } from './commands/index.js';
 import { handleContractButton } from './interactions/contract-buttons.js';
 import { handleCloseAllComponent } from './channel-close.js';
+import { handleViewChannelsComponent } from './channel-view.js';
 import { handleResetAfcopaComponent } from './commands/reset-afcopa.js';
 import { handleResultModal } from './interactions/result-modal.js';
 import { handleTicketButton, handleTicketCloseModal, handleTicketSelect } from './tickets.js';
@@ -106,6 +107,14 @@ function createClient(intents) {
         interaction.customId.startsWith('close-all:')
       ) {
         await handleCloseAllComponent(interaction);
+        return;
+      }
+
+      if (
+        (interaction.isButton() || interaction.isChannelSelectMenu()) &&
+        interaction.customId.startsWith('ver-canais:')
+      ) {
+        await handleViewChannelsComponent(interaction);
         return;
       }
 

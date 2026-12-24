@@ -299,8 +299,8 @@ Dentro do ticket, `/ticket adicionar usuario:@x` libera o acesso para outra pess
 | `/clear quantidade:<1-100>` | Gerenciar mensagens | Apaga mensagens do canal |
 | `/close [motivo] [apagar:true]` | Gerenciar canais | Impede que as pessoas falem no canal (ou apaga em 5s) |
 | `/close-all [categoria] [motivo]` | Gerenciar canais | Abre um painel para escolher vários canais (ou todos os de uma categoria) e fechá-los de uma vez |
-| `/fechar-tudo painel [motivo]` | Cargo configurado / admin | Abre um painel com **todos os canais de texto do servidor** já selecionados para fechar de uma vez |
-| `/fechar-tudo cargo [cargo] [remover:true]` | Admin | Escolhe o cargo que pode ver e usar o `/fechar-tudo` (ou remove a restrição) |
+| `/fechar-tudo [motivo]` | Gerenciar canais | Abre um painel com **todos os canais de texto do servidor** já selecionados para fechar de uma vez |
+| `/ver-canais cargo:<@cargo> [todos:true] [motivo]` | Gerenciar canais | Abre um painel para escolher canais que **só o cargo escolhido poderá VER e LER** (sem enviar nem gerenciar) |
 | `/unlock [motivo]` | Gerenciar canais | Libera o canal para todos falarem de novo |
 | `/reset-afcopa` | Gerenciar Servidor / `ADMIN_IDS` | Reinicia a AFCOPA: remove todos os times, managers, jogadores, resultados e convites (com confirmação) |
 
@@ -319,39 +319,44 @@ canais de texto do servidor selecionados** (canais de ticket ficam de fora) para
 fechar tudo de uma vez, com confirmação:
 
 ```bash
-/fechar-tudo painel motivo:Manutenção
+/fechar-tudo motivo:Manutenção
 ```
 
 - Botões: **Selecionar todos**, **Limpar seleção**, **Cancelar** e
   **Fechar N canal(is)**.
 - O menu de canais permite tirar/colocar um canal específico da lista (um por vez).
 - Limite de 100 canais por vez (use `/close-all` por categoria em servidores maiores).
+- Só quem tem **Gerenciar canais** (ou administradores) usa.
 
-### Cargo autorizado
+## Cargo que só pode VER canais (`/ver-canais`)
 
-Quem pode usar o `/fechar-tudo` é definido pelo **cargo escolhido**:
+O `/ver-canais` restringe canais a um cargo: o cargo escolhido passa a **ver e ler**
+os canais, sem enviar mensagens e sem gerenciar nada. `@everyone` e os outros cargos
+deixam de ver esses canais.
 
 ```bash
-/fechar-tudo cargo cargo:@Gerente
-/fechar-tudo cargo remover:true
+/ver-canais cargo:@Visitante
+/ver-canais cargo:@Visitante todos:true motivo:Área liberada
 ```
 
-- Só administradores (`Gerenciar Servidor` ou `ADMIN_IDS`) configuram.
-- Sem cargo configurado, vale para quem tem **Gerenciar canais** e administradores.
-- Com cargo configurado, só quem tem esse cargo (ou administradores) consegue usar.
-- O cargo fica salvo em `data/db.json` (`settings.closeAllRoleId`). Também dá para
-  definir pelo `.env` com `CLOSE_ALL_ROLE_ID` (o valor salvo no bot tem prioridade).
+- Sem `todos:true`, o painel começa vazio; use o menu para escolher os canais (um
+  por vez) ou o botão **Selecionar todos**.
+- Com `todos:true`, todos os canais de texto do servidor já vêm selecionados.
+- Botões: **Selecionar todos**, **Limpar seleção**, **Cancelar** e
+  **Aplicar em N canal(is)**.
+- Ao confirmar, em cada canal selecionado o bot:
+  - bloqueia `ViewChannel` para `@everyone`;
+  - bloqueia `ViewChannel` de outros cargos/usuários que viam o canal explicitamente;
+  - libera `Ver canal` e `Ler histórico` para o cargo escolhido;
+  - bloqueia envio de mensagens, reações, anexos e permissões de gerenciamento
+    (canais, mensagens, cargos, webhooks) para o cargo escolhido.
+- Canais de ticket ficam de fora.
+- Cargos com **Administrador** ignoram bloqueios do Discord: o painel mostra um aviso.
+- O bot precisa de **Gerenciar canais** e **Gerenciar cargos**.
+- Limite de 100 canais por vez.
 
-**Visibilidade no menu `/`:** o bot não consegue alterar sozinho as permissões de
-comando no Discord (essa API exige token de usuário). O `/fechar-tudo` é registrado
-com `@everyone` desabilitado (só administradores veem por padrão). Para o cargo
-escolhido **ver o comando** no menu `/`:
-
-1. **Configurações do Servidor → Integrações → PSAL - BOT → Gerenciar**
-2. Em `/fechar-tudo`, adicione o cargo permitido e deixe `@everyone` sem acesso.
-
-O bot também confere o cargo a cada uso e na confirmação, então quem não tem o
-cargo nunca consegue fechar os canais, mesmo que veja o comando.
+Para desfazer, ajuste as permissões do canal manualmente em **Editar canal →
+Permissões** (ou rode `/ver-canais` de novo escolhendo outro cargo).
 
 ## Quem é admin
 
