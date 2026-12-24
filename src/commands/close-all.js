@@ -41,7 +41,7 @@ function buildPanel(session, token) {
   const channels = session.channelIds;
   const list = channels.length ? channelList(channels) : '_Nenhum canal selecionado ainda._';
   let description =
-    'Escolha os canais de texto que deseja **silenciar** (bloquear o envio de mensagens para `@everyone`), **um por vez**, no menu abaixo.\n' +
+    'Escolha os canais de texto que deseja **fechar** (ninguém mais poderá enviar mensagens neles), **um por vez**, no menu abaixo.\n' +
     'Cada escolha adiciona o canal à lista; escolher o mesmo canal de novo remove.\n\n' +
     (session.categoryName ? `**Categoria:** ${session.categoryName}\n` : '') +
     `**Canais selecionados (${channels.length}):**\n${list}\n\n` +
@@ -51,7 +51,7 @@ function buildPanel(session, token) {
 
   const embed = modEmbed({
     color: COLORS.neutral,
-    title: '🔇 Fechar vários canais',
+    title: '🔒 Fechar vários canais',
     description,
     footer: 'Use /unlock em cada canal para reabrir depois.',
   });
@@ -59,7 +59,7 @@ function buildPanel(session, token) {
   const components = [];
   const menu = new ChannelSelectMenuBuilder()
     .setCustomId(`close-all:select:${token}`)
-    .setPlaceholder('Selecione um canal (um por vez)')
+    .setPlaceholder('Selecione um canal para fechar (um por vez)')
     .setMinValues(1)
     .setMaxValues(1)
     .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement);
@@ -296,7 +296,7 @@ export async function handleCloseAllComponent(interaction) {
 
   const summary = modEmbed({
     color: closed.length ? COLORS.success : COLORS.danger,
-    title: closed.length ? '🔇 Canais fechados' : '❌ Nenhum canal fechado',
+    title: closed.length ? '🔒 Canais fechados' : '❌ Nenhum canal fechado',
     description,
   });
 
