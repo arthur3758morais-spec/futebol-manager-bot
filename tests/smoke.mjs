@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ChannelType, PermissionFlagsBits } from 'discord.js';
 
 import {
   addResult,
@@ -274,7 +275,7 @@ const legacy = {
 
 const { db, changed } = migrate(legacy);
 assert.ok(changed, 'migração marca alteração');
-assert.equal(db.version, 8);
+assert.equal(db.version, 9);
 assert.ok(db.teams['afcopa:flamengo'], 'time antigo vai para a competição padrão');
 assert.equal(db.teams['afcopa:flamengo'].compKey, 'afcopa');
 assert.equal(db.players.p1.afcopa, 'afcopa:flamengo');
@@ -458,5 +459,53 @@ assert.equal(getTeamInComp('afcopa', 'Argentina'), undefined, 'Argentina fica li
 assert.equal(getPlayerTeams('user-2').length, 0, 'jogadores ficam desvinculados');
 assert.equal(getDb().results.afcopa.length, 0, 'tabela da AFCOPA fica zerada');
 assert.equal(resetCompetition('inexistente'), null, 'competição inválida retorna null');
+
+/* ------------------------- fechar-tudo (cargo e canais) ------------------------- */
+
+const { getCloseAllRoleId, setCloseAllRoleId, canUseCloseEverything } = await import(
+  '../src/permissions.js'
+);
+
+setCloseAllRoleId('role-lock');
+assert.equal(getCloseAllRoleId(), 'role-lock');
+
+const fakeInteraction = ({ roles = [], manageChannels = false, manageGuild = false }) => ({
+  inGuild: () => true,
+  user: { id: 'some-user' },
+  memberPermissions: {
+    has: (perm) =>
+      perm === PermissionFlagsBits.ManageChannels
+        ? manageChannels
+        : perm === PermissionFlagsBits.ManageGuild
+          ? manageGuild
+          : false,
+  },
+  member: { roles: { cache: { has: (id) => roles.includes(id) } } },
+});
+
+assert.equal(canUseCloseEverything(fakeInteraction({ roles: ['role-lock'] })), true);
+assert.equal(
+  canUseCloseEverything(fakeInteraction({ manageChannels: true })),
+  false,
+  'com cargo configurado, Gerenciar Canais não basta',
+);
+assert.equal(canUseCloseEverything(fakeInteraction({ manageGuild: true })), true, 'admin sempre pode');
+
+setCloseAllRoleId('');
+assert.equal(getCloseAllRoleId(), '');
+assert.equal(canUseCloseEverything(fakeInteraction({ manageChannels: true })), true);
+assert.equal(canUseCloseEverything(fakeInteraction({})), false);
+
+const { allClosableChannelIds } = await import('../src/channel-close.js');
+const fakeGuild = {
+  channels: {
+    cache: new Map([
+      ['c1', { id: 'c1', type: ChannelType.GuildText, rawPosition: 2, isDMBased: () => false }],
+      ['c2', { id: 'c2', type: ChannelType.GuildVoice, rawPosition: 1, isDMBased: () => false }],
+      ['c3', { id: 'c3', type: ChannelType.GuildAnnouncement, rawPosition: 0, isDMBased: () => false }],
+    ]),
+  },
+};
+assert.deepEqual(allClosableChannelIds(fakeGuild), ['c3', 'c1'], 'pega só canais de texto, em ordem');
 
 console.log('✅ smoke test ok');

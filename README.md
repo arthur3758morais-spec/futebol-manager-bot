@@ -299,6 +299,8 @@ Dentro do ticket, `/ticket adicionar usuario:@x` libera o acesso para outra pess
 | `/clear quantidade:<1-100>` | Gerenciar mensagens | Apaga mensagens do canal |
 | `/close [motivo] [apagar:true]` | Gerenciar canais | Impede que as pessoas falem no canal (ou apaga em 5s) |
 | `/close-all [categoria] [motivo]` | Gerenciar canais | Abre um painel para escolher vários canais (ou todos os de uma categoria) e fechá-los de uma vez |
+| `/fechar-tudo painel [motivo]` | Cargo configurado / admin | Abre um painel com **todos os canais de texto do servidor** já selecionados para fechar de uma vez |
+| `/fechar-tudo cargo [cargo] [remover:true]` | Admin | Escolhe o cargo que pode ver e usar o `/fechar-tudo` (ou remove a restrição) |
 | `/unlock [motivo]` | Gerenciar canais | Libera o canal para todos falarem de novo |
 | `/reset-afcopa` | Gerenciar Servidor / `ADMIN_IDS` | Reinicia a AFCOPA: remove todos os times, managers, jogadores, resultados e convites (com confirmação) |
 
@@ -309,6 +311,47 @@ o motivo (quando a DM está aberta).
 
 Se quiser um **canal de log** das punições, defina `MOD_LOG_CHANNEL_ID` no `.env`
 com o ID do canal.
+
+## Fechar todos os canais (`/fechar-tudo`)
+
+O `/fechar-tudo` é parecido com o `/close-all`, mas já abre o painel com **todos os
+canais de texto do servidor selecionados** (canais de ticket ficam de fora) para
+fechar tudo de uma vez, com confirmação:
+
+```bash
+/fechar-tudo painel motivo:Manutenção
+```
+
+- Botões: **Selecionar todos**, **Limpar seleção**, **Cancelar** e
+  **Fechar N canal(is)**.
+- O menu de canais permite tirar/colocar um canal específico da lista (um por vez).
+- Limite de 100 canais por vez (use `/close-all` por categoria em servidores maiores).
+
+### Cargo autorizado
+
+Quem pode usar o `/fechar-tudo` é definido pelo **cargo escolhido**:
+
+```bash
+/fechar-tudo cargo cargo:@Gerente
+/fechar-tudo cargo remover:true
+```
+
+- Só administradores (`Gerenciar Servidor` ou `ADMIN_IDS`) configuram.
+- Sem cargo configurado, vale para quem tem **Gerenciar canais** e administradores.
+- Com cargo configurado, só quem tem esse cargo (ou administradores) consegue usar.
+- O cargo fica salvo em `data/db.json` (`settings.closeAllRoleId`). Também dá para
+  definir pelo `.env` com `CLOSE_ALL_ROLE_ID` (o valor salvo no bot tem prioridade).
+
+**Visibilidade no menu `/`:** o bot não consegue alterar sozinho as permissões de
+comando no Discord (essa API exige token de usuário). O `/fechar-tudo` é registrado
+com `@everyone` desabilitado (só administradores veem por padrão). Para o cargo
+escolhido **ver o comando** no menu `/`:
+
+1. **Configurações do Servidor → Integrações → PSAL - BOT → Gerenciar**
+2. Em `/fechar-tudo`, adicione o cargo permitido e deixe `@everyone` sem acesso.
+
+O bot também confere o cargo a cada uso e na confirmação, então quem não tem o
+cargo nunca consegue fechar os canais, mesmo que veja o comando.
 
 ## Quem é admin
 

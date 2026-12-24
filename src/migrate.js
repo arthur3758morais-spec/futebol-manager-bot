@@ -1,7 +1,7 @@
 import { config } from './config.js';
 import { defaultHoneypot } from './honeypot-defaults.js';
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 function slugify(input) {
   return String(input)
@@ -79,6 +79,9 @@ export function migrate(db) {
 
   // v7 -> v8: painéis de donos dos times
   patch.ownershipPanels = db.ownershipPanels ?? {};
+
+  // v8 -> v9: configurações do servidor (ex.: cargo do /fechar-tudo)
+  patch.settings = db.settings ?? {};
 
   return { db: { ...db, ...patch }, changed };
 }

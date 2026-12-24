@@ -37,6 +37,7 @@ export const config = {
   freeAgentChannelName: process.env.FREE_AGENT_CHANNEL_NAME ?? 'free_agents',
   contractChannelId: process.env.CONTRACT_CHANNEL_ID ?? '',
   contractChannelName: process.env.CONTRACT_CHANNEL_NAME ?? 'contracts',
+  closeAllRoleId: process.env.CLOSE_ALL_ROLE_ID ?? '',
   adminIds: (process.env.ADMIN_IDS ?? '')
     .split(',')
     .map((id) => id.trim())

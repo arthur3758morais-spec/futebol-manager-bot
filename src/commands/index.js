@@ -22,6 +22,7 @@ import * as timeout from './timeout.js';
 import * as clear from './clear.js';
 import * as close from './close.js';
 import * as closeAll from './close-all.js';
+import * as fecharTudo from './fechar-tudo.js';
 import * as unlock from './unlock.js';
 import * as ticket from './ticket.js';
 import * as boasVindas from './boas-vindas.js';
@@ -54,6 +55,7 @@ export const commands = [
   clear,
   close,
   closeAll,
+  fecharTudo,
   unlock,
   ticket,
   boasVindas,

@@ -10,7 +10,7 @@ import { sweepInvites } from './teams.js';
 import { sweepPending } from './pending-results.js';
 import { commands as commandList } from './commands/index.js';
 import { handleContractButton } from './interactions/contract-buttons.js';
-import { handleCloseAllComponent } from './commands/close-all.js';
+import { handleCloseAllComponent } from './channel-close.js';
 import { handleResetAfcopaComponent } from './commands/reset-afcopa.js';
 import { handleResultModal } from './interactions/result-modal.js';
 import { handleTicketButton, handleTicketCloseModal, handleTicketSelect } from './tickets.js';
