@@ -1,15 +1,15 @@
 import {
   getCompetition,
-  getManagerTeams,
   getPlayerTeams,
+  getStaffTeams,
 } from './teams.js';
 
 /**
- * Descobre qual time da competição o usuário gerencia.
+ * Descobre qual time da competição o usuário gerencia (ou assiste).
  * Retorna { team } ou { error: 'none' | 'comp' | 'not-in-comp' | 'ambiguous', ... }.
  */
 export function resolveManagerTeam(userId, compInput) {
-  const teams = getManagerTeams(userId);
+  const teams = getStaffTeams(userId);
   if (teams.length === 0) return { error: 'none' };
 
   if (compInput) {

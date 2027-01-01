@@ -14,22 +14,22 @@ import {
   deleteInviteMessage,
   findInvites,
   getCompetition,
-  getManagerTeams,
   getPlayerTeam,
+  getStaffTeams,
   setInviteMessage,
 } from '../teams.js';
 import { getFreeAgent } from '../free-agents.js';
 
 export const data = new SlashCommandBuilder()
   .setName('contract')
-  .setDescription('Convida um jogador para o time que você gerencia')
+  .setDescription('Convida um jogador para o time que você gerencia ou assiste')
   .addUserOption((option) =>
     option.setName('usuario').setDescription('Quem você quer contratar').setRequired(true),
   )
   .addStringOption((option) =>
     option
       .setName('competicao')
-      .setDescription('Obrigatório se você gerencia mais de um time')
+      .setDescription('Obrigatório se você gerencia ou assiste mais de um time')
       .setRequired(false)
       .setAutocomplete(true),
   );
@@ -39,7 +39,7 @@ export async function autocomplete(interaction) {
   if (focused.name !== 'competicao') return interaction.respond([]);
 
   const query = focused.value.toLowerCase();
-  const options = getManagerTeams(interaction.user.id)
+  const options = getStaffTeams(interaction.user.id)
     .map((team) => getCompetition(team.compKey))
     .filter(Boolean)
     .filter((comp) => comp.name.toLowerCase().includes(query))
@@ -97,17 +97,25 @@ function contractEmbed({ interaction, target, team, comp, invite, position }) {
     .setTitle('📝 Proposta de contratação')
     .setDescription(
       `Olá, ${target}! 👋\n\n` +
-        `O manager ${interaction.user} quer você no **${team.name}** para disputar a ` +
+        `A equipe do **${team.name}** quer você para disputar a ` +
         `**${comp.name}**.\n\n**Aceita o contrato?**`,
     )
     .setThumbnail(target.displayAvatarURL({ size: 128 }))
     .addFields(
       { name: '🏆 Competição', value: `${comp.emoji} ${comp.name}`, inline: true },
       { name: '🛡️ Time', value: `**${team.name}**`, inline: true },
-      { name: '👔 Manager', value: `<@${interaction.user.id}>`, inline: true },
+      { name: '👔 Manager', value: `<@${team.managerId}>`, inline: true },
     )
     .setFooter({ text: `Convite ${invite.id} · válido por ${minutes} minuto(s)` })
     .setTimestamp();
+
+  if (interaction.user.id !== team.managerId) {
+    embed.addFields({
+      name: '📨 Enviado por',
+      value: `<@${interaction.user.id}> (assistente)`,
+      inline: true,
+    });
+  }
 
   if (position) {
     embed.addFields({ name: '🎯 Posição', value: position, inline: true });
@@ -126,7 +134,9 @@ export async function execute(interaction) {
 
   if (resolved.error === 'none') {
     return interaction.editReply({
-      content: '❌ Você não é manager de nenhum time. Um admin precisa te entregar um time com `/give-team`.',
+      content:
+        '❌ Você não é manager nem assistente de nenhum time. ' +
+        'Um admin precisa te entregar um time com `/give-team` ou `/give-assistant`.',
     });
   }
 
@@ -136,14 +146,14 @@ export async function execute(interaction) {
 
   if (resolved.error === 'not-in-comp') {
     return interaction.editReply({
-      content: `❌ Você não gerencia nenhum time na **${resolved.comp.name}**.`,
+      content: `❌ Você não gerencia nem assiste nenhum time na **${resolved.comp.name}**.`,
     });
   }
 
   if (resolved.error === 'ambiguous') {
     return interaction.editReply({
       content:
-        `Você gerencia mais de um time: ${describeTeams(resolved.teams)}.\n` +
+        `Você gerencia ou assiste mais de um time: ${describeTeams(resolved.teams)}.\n` +
         'Escolha a competição: `/contract usuario:@pessoa competicao:<...>`.',
     });
   }
@@ -170,9 +180,9 @@ export async function execute(interaction) {
     });
   }
 
-  if (getManagerTeams(target.id).some((managed) => managed.compKey === team.compKey)) {
+  if (getStaffTeams(target.id).some((staffTeam) => staffTeam.compKey === team.compKey)) {
     return interaction.editReply({
-      content: `❌ ${target} gerencia um time na ${comp.name} e não pode ser contratado.`,
+      content: `❌ ${target} gerencia ou é assistente de um time na ${comp.name} e não pode ser contratado.`,
     });
   }
 

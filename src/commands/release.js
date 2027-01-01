@@ -1,18 +1,18 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
-import { getCompetition, getManagerTeams, removePlayer } from '../teams.js';
+import { getCompetition, getStaffTeams, removePlayer } from '../teams.js';
 import { resolveManagerTeam } from '../resolve.js';
 import { takeTeamRole } from '../roles.js';
 
 export const data = new SlashCommandBuilder()
   .setName('release')
-  .setDescription('Dispensa um jogador de um time que você gerencia')
+  .setDescription('Dispensa um jogador de um time que você gerencia ou assiste')
   .addUserOption((option) =>
     option.setName('usuario').setDescription('Jogador a dispensar').setRequired(true),
   )
   .addStringOption((option) =>
     option
       .setName('competicao')
-      .setDescription('Obrigatório se você gerencia mais de um time')
+      .setDescription('Obrigatório se você gerencia ou assiste mais de um time')
       .setRequired(false)
       .setAutocomplete(true),
   );
@@ -22,7 +22,7 @@ export async function autocomplete(interaction) {
   if (focused.name !== 'competicao') return interaction.respond([]);
 
   const query = focused.value.toLowerCase();
-  const options = getManagerTeams(interaction.user.id)
+  const options = getStaffTeams(interaction.user.id)
     .map((team) => getCompetition(team.compKey))
     .filter(Boolean)
     .filter((comp) => comp.name.toLowerCase().includes(query))
@@ -41,7 +41,9 @@ export async function execute(interaction) {
   );
 
   if (resolved.error === 'none') {
-    return interaction.editReply({ content: '❌ Só o manager do time pode dispensar jogadores.' });
+    return interaction.editReply({
+      content: '❌ Só o manager ou assistente do time pode dispensar jogadores.',
+    });
   }
 
   if (resolved.error === 'comp') {
@@ -50,13 +52,13 @@ export async function execute(interaction) {
 
   if (resolved.error === 'not-in-comp') {
     return interaction.editReply({
-      content: `❌ Você não gerencia nenhum time na **${resolved.comp.name}**.`,
+      content: `❌ Você não gerencia nem assiste nenhum time na **${resolved.comp.name}**.`,
     });
   }
 
   if (resolved.error === 'ambiguous') {
     return interaction.editReply({
-      content: 'Você gerencia mais de um time. Escolha a competição com `competicao:<...>`.',
+      content: 'Você gerencia ou assiste mais de um time. Escolha a competição com `competicao:<...>`.',
     });
   }
 

@@ -17,6 +17,7 @@ export function resetCompetition(compKey) {
     key: team.key,
     name: team.name,
     managerId: team.managerId ?? null,
+    assistantIds: [...(team.assistantIds ?? [])],
     players: [...(team.players ?? [])],
   }));
 

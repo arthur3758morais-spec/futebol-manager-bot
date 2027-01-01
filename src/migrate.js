@@ -1,7 +1,7 @@
 import { config } from './config.js';
 import { defaultHoneypot } from './honeypot-defaults.js';
 
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 function slugify(input) {
   return String(input)
@@ -24,10 +24,12 @@ export function migrate(db) {
   for (const [oldKey, team] of Object.entries(db.teams ?? {})) {
     const key = team.compKey ? team.key : `${legacyComp}:${oldKey}`;
     if (key !== oldKey) changed = true;
+    if (!Array.isArray(team.assistantIds)) changed = true;
     patch.teams[key] = {
       ...team,
       key,
       compKey: team.compKey ?? legacyComp,
+      assistantIds: Array.isArray(team.assistantIds) ? team.assistantIds : [],
     };
   }
 
@@ -82,6 +84,9 @@ export function migrate(db) {
 
   // v8 -> v9: configurações do servidor (ex.: cargo do /fechar-tudo)
   patch.settings = db.settings ?? {};
+
+  // v9 -> v10: assistentes (assistant managers) por time
+  // (normalizado no loop de times acima)
 
   return { db: { ...db, ...patch }, changed };
 }

@@ -45,7 +45,7 @@ export async function handleContractButton(interaction) {
       new EmbedBuilder()
         .setColor(COLORS.danger)
         .setTitle('⌛ Convite expirado')
-        .setDescription('Peça outro convite ao manager do time.'),
+        .setDescription('Peça outro convite ao manager ou assistente do time.'),
     );
   }
 
@@ -142,7 +142,13 @@ export async function handleContractButton(interaction) {
       .setDescription(`Bem-vindo ao **${team.name}**!`)
       .addFields(
         { name: '🏆 Competição', value: compName, inline: true },
-        { name: '👔 Manager', value: `<@${invite.managerId}>`, inline: true },
+        invite.managerId === team.managerId
+          ? { name: '👔 Manager', value: `<@${invite.managerId}>`, inline: true }
+          : {
+              name: '📨 Enviado por',
+              value: `<@${invite.managerId}> (assistente)`,
+              inline: true,
+            },
       )
       .setFooter({ text: `Convite ${invite.id}` })
       .setTimestamp(),

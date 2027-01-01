@@ -1,5 +1,7 @@
 import * as giveTeam from './give-team.js';
 import * as removeTeam from './remove-team.js';
+import * as giveAssistant from './give-assistant.js';
+import * as removeAssistant from './remove-assistant.js';
 import * as contract from './contract.js';
 import * as freeAgent from './free-agent.js';
 import * as freeAgents from './free-agents.js';
@@ -34,6 +36,8 @@ import * as resetAfcopa from './reset-afcopa.js';
 export const commands = [
   giveTeam,
   removeTeam,
+  giveAssistant,
+  removeAssistant,
   contract,
   freeAgent,
   freeAgents,

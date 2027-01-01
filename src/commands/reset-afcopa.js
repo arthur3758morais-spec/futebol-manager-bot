@@ -9,8 +9,8 @@ import {
 import { COLORS } from '../config.js';
 import { getDb } from '../db.js';
 import { canManageTeams } from '../permissions.js';
-import { allTeams, deleteInviteMessage, getCompetition } from '../teams.js';
-import { takeTeamRole } from '../roles.js';
+import { allTeams, deleteInviteMessage, getAssistantIds, getCompetition } from '../teams.js';
+import { takeAssistantRole, takeTeamRole } from '../roles.js';
 import { refreshPanels } from '../panels.js';
 import { refreshDashboards } from '../dashboard.js';
 import { refreshOwnershipPanels } from '../ownership.js';
@@ -45,7 +45,7 @@ function countsOf(compKey) {
 
 export const data = new SlashCommandBuilder()
   .setName('reset-afcopa')
-  .setDescription('Admin: reinicia a AFCOPA (remove times, managers, jogadores, resultados e convites)');
+  .setDescription('Admin: reinicia a AFCOPA (remove times, managers, assistentes, jogadores, resultados e convites)');
 
 export async function execute(interaction) {
   if (!canManageTeams(interaction)) {
@@ -85,7 +85,7 @@ export async function execute(interaction) {
     title: '⚠️ Reiniciar AFCOPA',
     description:
       'Isso vai remover **tudo** da **AFCOPA**:\n' +
-      `• **${counts.teams}** time(s) e seus managers;\n` +
+      `• **${counts.teams}** time(s), seus managers e assistentes;\n` +
       `• **${counts.players}** jogador(es) vinculados;\n` +
       `• **${counts.results}** resultado(s) lançados;\n` +
       `• **${counts.invites}** convite(s) pendente(s).\n\n` +
@@ -169,8 +169,13 @@ export async function handleResetAfcopaComponent(interaction) {
   // Remove os cargos de time antes de apagar os dados dos times.
   const teams = allTeams().filter((team) => team.compKey === comp.key);
   const roleTargets = [];
+  const assistants = new Set();
   for (const team of teams) {
     if (team.managerId) roleTargets.push([team.managerId, team]);
+    for (const assistantId of getAssistantIds(team)) {
+      roleTargets.push([assistantId, team]);
+      assistants.add(assistantId);
+    }
     for (const playerId of team.players ?? []) roleTargets.push([playerId, team]);
   }
   for (const [userId, team] of roleTargets) {
@@ -183,6 +188,10 @@ export async function handleResetAfcopaComponent(interaction) {
       content: '❌ Competição AFCOPA não encontrada na configuração.',
       components: [],
     });
+  }
+
+  for (const assistantId of assistants) {
+    await takeAssistantRole(guild, assistantId).catch(() => {});
   }
 
   for (const invite of reset.invites) {
@@ -198,7 +207,7 @@ export async function handleResetAfcopaComponent(interaction) {
     title: '✅ AFCOPA reiniciada',
     description:
       `Removidos:\n` +
-      `• **${reset.teams.length}** time(s) e todos os managers;\n` +
+      `• **${reset.teams.length}** time(s), managers e assistentes;\n` +
       `• **${reset.players}** jogador(es) desvinculados;\n` +
       `• **${reset.resultsRemoved}** resultado(s);\n` +
       `• **${reset.invites.length}** convite(s) pendente(s).\n\n` +

@@ -1,7 +1,7 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { competitionChoices } from '../choices.js';
 import { refreshPanels, sendPanel, tableEmbed } from '../panels.js';
-import { getCompetition, getManagerTeams, getPlayerTeams } from '../teams.js';
+import { getCompetition, getPlayerTeams, getStaffTeams } from '../teams.js';
 
 export const data = new SlashCommandBuilder()
   .setName('tabela')
@@ -26,7 +26,7 @@ export async function autocomplete(interaction) {
 
 function defaultCompetition(interaction) {
   const teams = new Map();
-  for (const team of [...getManagerTeams(interaction.user.id), ...getPlayerTeams(interaction.user.id)]) {
+  for (const team of [...getStaffTeams(interaction.user.id), ...getPlayerTeams(interaction.user.id)]) {
     teams.set(team.compKey, team);
   }
 

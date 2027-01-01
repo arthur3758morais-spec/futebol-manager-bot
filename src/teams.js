@@ -73,6 +73,34 @@ export function getManagerTeams(userId) {
   return allTeams().filter((team) => team.managerId === userId);
 }
 
+export function getAssistantIds(team) {
+  return Array.isArray(team?.assistantIds) ? team.assistantIds : [];
+}
+
+export function getAssistantTeams(userId) {
+  return allTeams().filter((team) => getAssistantIds(team).includes(userId));
+}
+
+/** Times que a pessoa gerencia ou assiste (manager tem prioridade). */
+export function getStaffTeams(userId) {
+  const teams = new Map();
+  for (const team of getManagerTeams(userId)) teams.set(team.key, team);
+  for (const team of getAssistantTeams(userId)) teams.set(team.key, team);
+  return [...teams.values()];
+}
+
+export function addAssistant(team, userId) {
+  team.assistantIds = [...new Set([...getAssistantIds(team), userId])];
+  save();
+  return team;
+}
+
+export function removeAssistant(team, userId) {
+  team.assistantIds = getAssistantIds(team).filter((id) => id !== userId);
+  save();
+  return team;
+}
+
 export function getPlayerTeam(userId, compKey) {
   const link = getDb().players[userId]?.[compKey];
   return link ? getTeam(link) : undefined;
@@ -91,6 +119,7 @@ export function createTeam(comp, catalogTeam, managerId) {
     name: catalogTeam.name,
     short: catalogTeam.short ?? null,
     managerId,
+    assistantIds: [],
     players: [],
     createdAt: Date.now(),
   };

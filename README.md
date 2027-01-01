@@ -2,7 +2,9 @@
 
 Bot de Discord com **competições/temporadas**: cada campeonato tem seus próprios
 times e managers. Um admin entrega um time a alguém, e essa pessoa (manager) usa
-`/contract` para montar o elenco.
+`/contract` para montar o elenco. Um admin também pode nomear **assistentes
+(assistant managers)** para um time; eles podem dar contratos, dispensar jogadores
+e usar o scouting.
 
 A mesma pessoa pode comandar times diferentes na mesma competição — cada time é
 independente. (O bot suporta várias competições em `config/competitions.json`,
@@ -23,14 +25,18 @@ histórico do Git antes do commit `afcopa 8 seleções`).
 
 1. Um **admin** usa `/give-team usuario:@fulano competicao:AFCOPA time:Brasil`.
 2. O fulano vira o **manager** e recebe o cargo `⚽ Brasil · COPA`.
-3. O manager usa `/contract usuario:@jogador` (a competição é automática se ele só
-   gerencia um time; com vários, ele escolhe no `competicao:`).
+   Opcional: `/give-assistant usuario:@assist competicao:AFCOPA time:Brasil` nomeia
+   um **assistant manager** (recebe o cargo global `Assistant Manager`).
+3. O manager (ou assistente) usa `/contract usuario:@jogador` (a competição é
+   automática se ele só cuida de um time; com vários, ele escolhe no `competicao:`).
 4. O convite aparece no canal **#contracts** com os botões **Assinar contrato** e
    **Recusar**. Se o canal não existir, o bot cria.
 5. Convites expiram em 15 minutos (configurável).
 
 Regras: um manager por time **por competição**, um time por jogador **por
-competição**, manager não pode ser contratado, e ninguém entra sozinho em time.
+competição**, manager/assistente não pode ser contratado, e ninguém entra sozinho
+em time. Um assistente só pode assistir um time por competição e não pode ser
+manager de outro time na mesma competição.
 
 ## Comandos
 
@@ -38,14 +44,16 @@ competição**, manager não pode ser contratado, e ninguém entra sozinho em ti
 |---|---|---|
 | `/give-team usuario:<@pessoa> competicao:<nome> time:<nome>` | admin | Entrega o time — a pessoa vira manager |
 | `/remove-team competicao:<nome> time:<nome>` | admin | Apaga o time e libera os jogadores |
-| `/contract usuario:<@pessoa> [competicao]` | só manager | Envia a proposta no canal `#contracts` |
+| `/give-assistant usuario:<@pessoa> competicao:<nome> time:<nome>` | admin | Torna a pessoa assistant manager do time |
+| `/remove-assistant usuario:<@pessoa> competicao:<nome> time:<nome>` | admin | Remove o assistant manager do time |
+| `/contract usuario:<@pessoa> [competicao]` | manager ou assistente | Envia a proposta no canal `#contracts` |
 | `/team [time]` | todos | Mostra um time ou todos os seus times |
-| `/release usuario:<@pessoa> [competicao]` | só manager | Dispensa um jogador |
+| `/release usuario:<@pessoa> [competicao]` | manager ou assistente | Dispensa um jogador |
 | `/leave [competicao]` | jogadores | Sai do time em que está |
 | `/free-agent posicao:<texto livre> [mensagem]` | jogadores | Publica seu anúncio no canal `#free_agents` |
 | `/free-agents [posicao]` | todos | Lista os agentes livres (dá para filtrar por posição) |
 | `/free-agent-sair` | jogadores | Sai da lista e apaga seu anúncio |
-| `/scouting [competicao] [posicao]` | só manager | Mostra seu time, elenco e agentes livres |
+| `/scouting [competicao] [posicao]` | manager ou assistente | Mostra seu time, elenco e agentes livres |
 | `/honeypot configurar\|status\|desativar\|resetar` | admin | Canal armadilha para contas invadidas |
 | `/teams [competicao]` | todos | Lista competições ou os times de uma delas |
 | `/placar [competicao] [fixar:true]` | todos | Mostra quais times já foram ownados e quais estão livres |
@@ -90,9 +98,9 @@ Quem está sem time se anuncia no canal **#free_agents**:
 
 ## Scouting
 
-Se você é manager, o `/scouting` mostra só para você:
+Se você é manager ou assistente, o `/scouting` mostra só para você:
 
-- o **time que você gerencia** e a competição;
+- o **time que você gerencia/assiste** e a competição;
 - o **elenco** atual e a classificação;
 - os **agentes livres** anunciados (dá para filtrar com `/scouting posicao:atacante`).
 
@@ -302,7 +310,7 @@ Dentro do ticket, `/ticket adicionar usuario:@x` libera o acesso para outra pess
 | `/fechar-tudo [motivo]` | Gerenciar canais | Abre um painel com **todos os canais de texto do servidor** já selecionados para fechar de uma vez |
 | `/ver-canais cargo:<@cargo> [todos:true] [motivo]` | Gerenciar canais | Abre um painel para escolher canais que **só o cargo escolhido poderá VER e LER** (sem enviar nem gerenciar) |
 | `/unlock [motivo]` | Gerenciar canais | Libera o canal para todos falarem de novo |
-| `/reset-afcopa` | Gerenciar Servidor / `ADMIN_IDS` | Reinicia a AFCOPA: remove todos os times, managers, jogadores, resultados e convites (com confirmação) |
+| `/reset-afcopa` | Gerenciar Servidor / `ADMIN_IDS` | Reinicia a AFCOPA: remove todos os times, managers, assistentes, jogadores, resultados e convites (com confirmação) |
 
 Os comandos já aparecem no Discord só para quem tem a permissão. Além disso o bot
 checa **hierarquia de cargos**: ninguém pune alguém com cargo igual/superior, e o
@@ -450,6 +458,9 @@ a menos que tenha mudado algum comando.
 - **Canal de contratos**: `CONTRACT_CHANNEL_ID` (ID) ou `CONTRACT_CHANNEL_NAME`
   (padrão: `contracts`). Se o canal não existir, o bot cria na primeira proposta.
 - **Cargos automáticos**: `AUTO_TEAM_ROLES=true` cria `⚽ Time · SIGLA` por time.
+- **Assistant Manager**: `ASSISTANT_MANAGER_ROLE_ID` (opcional) define o cargo
+  global dado por `/give-assistant`; se vazio, o bot procura/cria o cargo
+  `Assistant Manager` (precisa da permissão Gerenciar Cargos).
 - **Dados**: `data/db.json` (times, elencos e convites). Dados antigos são
   migrados automaticamente para a primeira competição do `config/competitions.json`.
 

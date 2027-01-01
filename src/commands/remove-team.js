@@ -1,8 +1,14 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { competitionChoices, teamChoices } from '../choices.js';
 import { canManageTeams } from '../permissions.js';
-import { deleteTeam, findCompetitionTeam, getCompetition, getTeamInComp } from '../teams.js';
-import { takeTeamRole } from '../roles.js';
+import {
+  deleteTeam,
+  findCompetitionTeam,
+  getAssistantIds,
+  getCompetition,
+  getTeamInComp,
+} from '../teams.js';
+import { takeAssistantRole, takeTeamRole } from '../roles.js';
 import { refreshPanels } from '../panels.js';
 import { refreshDashboards } from '../dashboard.js';
 import { refreshOwnershipPanels } from '../ownership.js';
@@ -64,13 +70,20 @@ export async function execute(interaction) {
   }
 
   const playerCount = team.players.length;
+  const assistants = getAssistantIds(team);
 
   for (const playerId of [...team.players]) {
     takeTeamRole(interaction.guild, playerId, team).catch(() => {});
   }
   takeTeamRole(interaction.guild, team.managerId, team).catch(() => {});
+  for (const assistantId of assistants) {
+    takeTeamRole(interaction.guild, assistantId, team).catch(() => {});
+  }
 
   deleteTeam(team);
+  for (const assistantId of assistants) {
+    takeAssistantRole(interaction.guild, assistantId).catch(() => {});
+  }
   await refreshPanels(interaction.client, comp.key);
   await refreshDashboards(interaction.client, interaction.guildId).catch(() => {});
   await refreshOwnershipPanels(interaction.client, comp.key).catch(() => {});
@@ -78,6 +91,7 @@ export async function execute(interaction) {
   return interaction.editReply({
     content:
       `🗑️ **${team.name}** removido da **${comp.name}**.\n` +
-      `${playerCount} jogador(es) liberado(s) e o manager foi desligado.`,
+      `${playerCount} jogador(es) liberado(s), o manager foi desligado` +
+      (assistants.length ? ` e ${assistants.length} assistente(s) removido(s).` : '.'),
   });
 }

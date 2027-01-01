@@ -5,14 +5,16 @@ import { canManageTeams } from '../permissions.js';
 import {
   createTeam,
   findCompetitionTeam,
+  getAssistantTeams,
   getCompetition,
   getManagerTeams,
   getPlayerTeam,
   getTeamInComp,
+  removeAssistant,
   removePlayer,
   setManager,
 } from '../teams.js';
-import { giveTeamRole, takeTeamRole } from '../roles.js';
+import { giveTeamRole, takeAssistantRole, takeTeamRole } from '../roles.js';
 import { refreshPanels } from '../panels.js';
 import { refreshDashboards } from '../dashboard.js';
 import { refreshOwnershipPanels } from '../ownership.js';
@@ -103,12 +105,18 @@ export async function execute(interaction) {
     takeTeamRole(interaction.guild, target.id, asPlayer).catch(() => {});
   }
 
+  const asAssistant = getAssistantTeams(target.id).filter((t) => t.compKey === comp.key);
+  for (const assisted of asAssistant) removeAssistant(assisted, target.id);
+
   const oldManagerId = team?.managerId ?? null;
   const finalTeam = team ? setManager(team, target.id) : createTeam(comp, catalogTeam, target.id);
 
   giveTeamRole(interaction.guild, target.id, finalTeam).catch(() => {});
   if (oldManagerId && oldManagerId !== target.id) {
     takeTeamRole(interaction.guild, oldManagerId, finalTeam).catch(() => {});
+  }
+  if (asAssistant.length) {
+    takeAssistantRole(interaction.guild, target.id).catch(() => {});
   }
 
   await refreshPanels(interaction.client, comp.key);
@@ -118,6 +126,7 @@ export async function execute(interaction) {
   const notes = [];
   if (oldManagerId && oldManagerId !== target.id) notes.push(`Antes era de <@${oldManagerId}>.`);
   if (asPlayer) notes.push(`Removi ${target} do time anterior nessa competição.`);
+  if (asAssistant.length) notes.push(`Removi ${target} do cargo de assistente nessa competição.`);
 
   await target
     .send({

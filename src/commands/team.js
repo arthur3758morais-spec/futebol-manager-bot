@@ -1,8 +1,8 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { allTeamChoices } from '../choices.js';
 import {
-  getManagerTeams,
   getPlayerTeams,
+  getStaffTeams,
   resolveTeamRef,
 } from '../teams.js';
 import { teamEmbed } from '../ui.js';
@@ -46,7 +46,7 @@ export async function execute(interaction) {
   }
 
   const mine = new Map();
-  for (const team of [...getManagerTeams(interaction.user.id), ...getPlayerTeams(interaction.user.id)]) {
+  for (const team of [...getStaffTeams(interaction.user.id), ...getPlayerTeams(interaction.user.id)]) {
     mine.set(team.key, team);
   }
 

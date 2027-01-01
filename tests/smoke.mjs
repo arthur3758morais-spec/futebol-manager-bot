@@ -18,23 +18,29 @@ fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true });
 const { load } = await import('../src/db.js');
 const { migrate } = await import('../src/migrate.js');
 const {
+  addAssistant,
   addPlayer,
   competitions,
   createInvite,
   createTeam,
   deleteInvite,
   deleteTeam,
+  getAssistantIds,
+  getAssistantTeams,
   getCompetition,
   getInvite,
   getManagerTeams,
   getPlayerTeam,
   getPlayerTeams,
+  getStaffTeams,
   getTeamInComp,
+  removeAssistant,
   removePlayer,
   resolveTeamRef,
   sweepInvites,
   teamKeyOf,
 } = await import('../src/teams.js');
+const { resolveManagerTeam } = await import('../src/resolve.js');
 
 load();
 
@@ -66,6 +72,36 @@ assert.equal(team.key, 'afcopa:brasil');
 assert.equal(team.compKey, 'afcopa');
 assert.equal(getTeamInComp('afcopa', 'brasil').key, team.key);
 assert.deepEqual(getManagerTeams('manager-1').map((t) => t.key), [team.key]);
+assert.deepEqual(getAssistantIds(team), [], 'time novo começa sem assistentes');
+
+/* --------------------------- assistant manager --------------------------- */
+
+assert.equal(resolveManagerTeam('assist-1').error, 'none');
+
+addAssistant(team, 'assist-1');
+addAssistant(team, 'assist-1');
+assert.deepEqual(getAssistantIds(team), ['assist-1'], 'não duplica assistente');
+assert.deepEqual(getAssistantTeams('assist-1').map((t) => t.key), [team.key]);
+assert.deepEqual(getStaffTeams('assist-1').map((t) => t.key), [team.key]);
+assert.deepEqual(getManagerTeams('assist-1'), [], 'assistente não vira manager');
+assert.equal(resolveManagerTeam('assist-1').team.key, team.key, 'assistente resolve o time');
+assert.equal(resolveManagerTeam('assist-1', 'afcopa').team.key, team.key);
+assert.equal(resolveManagerTeam('assist-1', 'inexistente').error, 'comp');
+
+addAssistant(team, 'manager-1');
+assert.deepEqual(
+  getStaffTeams('manager-1').map((t) => t.key),
+  [team.key],
+  'manager e assistente no mesmo time não duplica',
+);
+removeAssistant(team, 'manager-1');
+
+removeAssistant(team, 'assist-1');
+assert.deepEqual(getAssistantIds(team), []);
+assert.deepEqual(getAssistantTeams('assist-1'), []);
+assert.equal(resolveManagerTeam('assist-1').error, 'none');
+
+addAssistant(team, 'assist-1');
 
 addPlayer(team, 'user-1');
 assert.equal(getPlayerTeam('user-1', 'afcopa').key, team.key);
@@ -238,6 +274,7 @@ const nigeria = afcopa.teams.find((t) => t.name === 'Nigéria');
 const t1 = createTeam(afcopa, argentina, 'mgr-a');
 const t2 = createTeam(afcopa, uruguai, 'mgr-b');
 const t3 = createTeam(afcopa, nigeria, 'mgr-c');
+addAssistant(t1, 'assist-reset');
 
 addResult({ compKey: 'afcopa', homeKey: t1.key, awayKey: t2.key, homeGoals: 2, awayGoals: 1, createdBy: 'adm' });
 addResult({ compKey: 'afcopa', homeKey: t2.key, awayKey: t3.key, homeGoals: 0, awayGoals: 0, createdBy: 'adm' });
@@ -275,9 +312,10 @@ const legacy = {
 
 const { db, changed } = migrate(legacy);
 assert.ok(changed, 'migração marca alteração');
-assert.equal(db.version, 9);
+assert.equal(db.version, 10);
 assert.ok(db.teams['afcopa:flamengo'], 'time antigo vai para a competição padrão');
 assert.equal(db.teams['afcopa:flamengo'].compKey, 'afcopa');
+assert.deepEqual(db.teams['afcopa:flamengo'].assistantIds, [], 'time antigo ganha lista de assistentes');
 assert.equal(db.players.p1.afcopa, 'afcopa:flamengo');
 assert.equal(db.invites.abc.compKey, 'afcopa');
 assert.equal(db.invites.abc.teamKey, 'afcopa:flamengo');
@@ -453,6 +491,12 @@ const { getDb } = await import('../src/db.js');
 
 const reset = resetCompetition('afcopa');
 assert.ok(reset.teams.length >= 3, 'reset remove todos os times da AFCOPA');
+assert.deepEqual(
+  reset.teams.find((t) => t.name === 'Argentina').assistantIds,
+  ['assist-reset'],
+  'reset devolve os assistentes para remover o cargo',
+);
+assert.deepEqual(getAssistantTeams('assist-reset'), [], 'assistentes ficam sem time no reset');
 assert.ok(reset.resultsRemoved > 0, 'reset remove os resultados da AFCOPA');
 assert.equal(getTeamInComp('afcopa', 'Brasil'), undefined, 'Brasil fica livre');
 assert.equal(getTeamInComp('afcopa', 'Argentina'), undefined, 'Argentina fica livre');

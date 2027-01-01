@@ -1,6 +1,6 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { competitionChoices } from '../choices.js';
-import { getCompetition, getManagerTeams, getPlayerTeams } from '../teams.js';
+import { getCompetition, getPlayerTeams, getStaffTeams } from '../teams.js';
 import { ownershipEmbed, sendOwnershipPanel } from '../ownership.js';
 
 export const data = new SlashCommandBuilder()
@@ -26,7 +26,7 @@ export async function autocomplete(interaction) {
 
 function defaultCompetition(interaction) {
   const teams = new Map();
-  for (const team of [...getManagerTeams(interaction.user.id), ...getPlayerTeams(interaction.user.id)]) {
+  for (const team of [...getStaffTeams(interaction.user.id), ...getPlayerTeams(interaction.user.id)]) {
     teams.set(team.compKey, team);
   }
 

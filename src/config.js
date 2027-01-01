@@ -29,6 +29,7 @@ export const config = {
   inviteTtlMs: Math.max(1, Number(process.env.INVITE_TTL_MINUTES ?? 15)) * 60_000,
   autoTeamRoles: (process.env.AUTO_TEAM_ROLES ?? 'true') !== 'false',
   rolePrefix: process.env.TEAM_ROLE_PREFIX ?? '⚽ ',
+  assistantManagerRoleId: process.env.ASSISTANT_MANAGER_ROLE_ID ?? '',
   modLogChannelId: process.env.MOD_LOG_CHANNEL_ID ?? '',
   ticketCategoryId: process.env.TICKET_CATEGORY_ID ?? '',
   ticketStaffRoleId: process.env.TICKET_STAFF_ROLE_ID ?? '',

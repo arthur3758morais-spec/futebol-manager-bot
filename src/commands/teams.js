@@ -1,7 +1,7 @@
 import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
 import { COLORS } from '../config.js';
 import { competitionChoices } from '../choices.js';
-import { competitions, getCompetition, getTeamInComp } from '../teams.js';
+import { competitions, getAssistantIds, getCompetition, getTeamInComp } from '../teams.js';
 
 export const data = new SlashCommandBuilder()
   .setName('teams')
@@ -47,7 +47,11 @@ export async function execute(interaction) {
     const team = getTeamInComp(comp.key, catalogTeam.name);
 
     if (!team?.managerId) return `⬜ **${catalogTeam.name}** — livre`;
-    return `🟩 **${team.name}** — <@${team.managerId}> · ${team.players.length} jogador(es)`;
+    const assistantCount = getAssistantIds(team).length;
+    return (
+      `🟩 **${team.name}** — <@${team.managerId}> · ${team.players.length} jogador(es)` +
+      (assistantCount ? ` · ${assistantCount} assistente(s)` : '')
+    );
   });
 
   const embed = new EmbedBuilder()
