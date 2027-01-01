@@ -2,7 +2,7 @@
 
 ## Formato
 
-- **8 seleções:** Marrocos, Senegal, Nigéria, Egito, Brasil, Argentina, Uruguai e Canadá.
+- **8 seleções:** 🇲🇦 Marrocos, 🇸🇳 Senegal, 🇳🇬 Nigéria, 🇪🇬 Egito, 🇧🇷 Brasil, 🇦🇷 Argentina, 🇺🇾 Uruguai e 🇨🇦 Canadá.
 - **Mata-mata em jogo único:** quem perde está **eliminado**.
 - **Quartas de final:** 4 jogos.
 - **Semifinais:** 2 jogos (vencedores das quartas).
@@ -17,10 +17,10 @@
 
 **Janela sugerida: 1 a 3 de janeiro**
 
-- **QF1:** Marrocos x Canadá
-- **QF2:** Senegal x Uruguai
-- **QF3:** Nigéria x Argentina
-- **QF4:** Egito x Brasil
+- **QF1:** 🇲🇦 Marrocos x 🇨🇦 Canadá
+- **QF2:** 🇸🇳 Senegal x 🇺🇾 Uruguai
+- **QF3:** 🇳🇬 Nigéria x 🇦🇷 Argentina
+- **QF4:** 🇪🇬 Egito x 🇧🇷 Brasil
 
 ### Semifinais
 
@@ -56,10 +56,10 @@ Os resultados oficiais são lançados pela administração/arbitragem com `/resu
 Quem perde está ELIMINADO. Empate no tempo normal: pênaltis.
 
 **QUARTAS DE FINAL** (1 a 3 de janeiro)
-QF1: Marrocos x Canadá
-QF2: Senegal x Uruguai
-QF3: Nigéria x Argentina
-QF4: Egito x Brasil
+QF1: 🇲🇦 Marrocos x 🇨🇦 Canadá
+QF2: 🇸🇳 Senegal x 🇺🇾 Uruguai
+QF3: 🇳🇬 Nigéria x 🇦🇷 Argentina
+QF4: 🇪🇬 Egito x 🇧🇷 Brasil
 
 **SEMIFINAIS** (8 a 10 de janeiro)
 SF1: Vencedor QF1 x Vencedor QF2
